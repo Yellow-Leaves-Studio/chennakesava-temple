@@ -53,15 +53,15 @@ The phone column is a phone-sized window on this Mac, not a phone. A real mid-ra
 
 Codrops case studies could not be opened (the site asks automated readers to pass a check), so they are not used.
 
-## The other pages (30 December 2026)
+## One temple on every page (30 December 2026)
 
-Visit, History, Festivals, Brahmotsavam and About use the same model, light and mandala as Home.
+The temple is made once and stays on screen. Going to another page changes only the words over it, while the camera glides to that page's view and the light changes with it. This replaced separate scenes per page with a curtain between them (commits `614658d` and `876e84d`).
 
-- `src/lib/scenes.js`: the camera path and light of each scene. `src/lib/cine.js`: one fixed canvas behind the page; sections with `data-scene` are windows onto it. `src/lib/hold.js`: turning the model on About by hand. `src/styles/cine.css`: the look.
-- The words load first. The model is fetched after the page has loaded, and only when a scene is within two screens. Nothing is drawn while nothing moves.
-- Still pictures (`public/cine/`) show until then, and stay with reduced motion, data saving, no WebGL2, a failed download or a lost graphics chip. Take them again with `redesign/3d/stills.mjs` after changing the model, the light or a camera path.
-- Visit's light follows the clock in Markapuram: day, dawn, dusk or night. Sunrise and sunset are worked out from the date, to within about ten minutes.
-- The silver chariot is left out of the Brahmotsavam scenes, because April uses a different, wooden one.
-- The curtain between pages is the browser's own page transition (Chrome and Safari). Other browsers simply open the page.
+- `src/lib/stage.js`: the one canvas and model, kept between pages. `src/lib/go.js`: page changes. It fetches the next page, swaps the header, words and footer, and handles addresses, back and forward, scroll places, focus and titles. `src/lib/scenes.js`: where each page looks from. `src/lib/cine.js` runs the inner pages, `src/lib/walk.js` runs Home; both only borrow the canvas.
+- Views: Visit stands at the gate in the light of the hour, History is close to the carving by day, Festivals and Brahmotsavam are festival night in the street, About is the whole temple, turned by hand. The climb and the hall are on Home only.
+- Leaving or re-entering Home at the courtyard or the hall uses a short fade, because the camera would otherwise fly through walls.
+- Every page is still a full page at its own address. Without 3D (reduced motion, data saving, no WebGL2, lost graphics) links open pages normally and each shows a still picture from `public/cine/`. Take those again with `redesign/3d/stills.mjs` after changing the model, the light or a view.
+- The words load first and the model after them. Home's loading screen shows only when Home is the first page opened.
+- The silver chariot is not shown in Brahmotsavam or in the Festivals street, because April uses a different, wooden one. It has its own card under Ratha Saptami.
 
-Measured at 1440 x 810, scrolling each page from top to bottom: worst frame 8.7 ms, none over 20 ms, at most 41 draw calls. 6.1 to 6.3 MB a page, 8.6 MB on Festivals with its chariot, mostly the shared model, which the browser keeps between pages.
+Measured at 1440 x 810 on an M4 Mac: six page changes at a steady 60 frames a second, with one dropped frame in all. Not measured on a real phone.

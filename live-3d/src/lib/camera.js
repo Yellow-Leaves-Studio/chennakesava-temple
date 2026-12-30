@@ -29,8 +29,6 @@ function cam(K, s, tall) {
 const FOCUS = { day: [.2, .16], hall: [.62, .62], night: [.68, .69] }, CUT = [[0, .5], [.45, .54], [1, .71], [2.42, .7]];
 const focus = (s) => { let i = 0; while (i < 2 && CUT[i + 1][0] <= s) i++; return mix(CUT[i][1], CUT[i + 1][1], Math.min(1, (s - CUT[i][0]) / (CUT[i + 1][0] - CUT[i][0]))); };
 const part = (s) => Object.keys(SEG).find((k) => s < SEG[k].to) ?? 'night', along = (m) => [0, .25, .5, .75, .999].map((t) => SEG[m].from + (SEG[m].to - SEG[m].from) * t);
-/** The Home walk, as live.js wants it: view(s) is the camera, sees = the places from which the town is judged, warm = one place in each later scene */
-export const HOME = {
-  view(s, tall) { const m = part(s), g = SEG[m]; return { m, ...cam(g.K, Math.min(s, g.to - 1e-6), tall), fx: tall ? .5 : m === 'cut' ? focus(s) : mix(...FOCUS[m], (s - g.from) / (g.to - g.from)) }; },
-  sees: { day: along('day'), night: along('night') }, warm: [3, 4, 5], cars: true,
-};
+/** The Home walk: the camera at place s, and the places from which the town is judged */
+export const homeView = (s, tall) => { const m = part(s), g = SEG[m]; return { m, ...cam(g.K, Math.min(s, g.to - 1e-6), tall), fx: tall ? .5 : m === 'cut' ? focus(s) : mix(...FOCUS[m], (s - g.from) / (g.to - g.from)) }; };
+export const homeSees = { day: along('day'), night: along('night') };

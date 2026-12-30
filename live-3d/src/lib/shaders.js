@@ -1,9 +1,9 @@
 // The look of every surface, close to the Blender materials in redesign/3d/blender/real.py. One program per kind of surface, so nothing is decided per pixel.
 const COMMON = /* glsl */`
 #define sat(x) clamp(x, 0., 1.)
-uniform vec3 uSun, uSunCol, uSkyTop, uSkyLow, uGround, uAmb, uBounce, uNight, uHall, uHaze; uniform float uHazeD, uClouds, uFall; uniform sampler2D uNoise;
+uniform vec3 uSun, uSunCol, uSkyTop, uSkyLow, uGround, uAmb, uBounce, uNight, uHall, uHaze; uniform float uHazeD, uClouds, uFall, uDusk; uniform sampler2D uNoise;
 vec3 heaven(vec3 d) {                                       // the sky, also used for reflections
-  float h = max(d.y, 0.); vec3 c = mix(uSkyLow, uSkyTop, uFall < 0. ? smoothstep(-.02, .5, d.y) : 1. - exp(-h * uFall)); float s = max(dot(d, uSun), 0.); c += uSunCol * (.05 * pow(s, 8.) + .10 * pow(s, 60.));
+  float h = max(d.y, 0.); vec3 c = mix(uSkyLow, uSkyTop, mix(1. - exp(-h * uFall), smoothstep(-.02, .5, d.y), uDusk)); float s = max(dot(d, uSun), 0.); c += uSunCol * (.05 * pow(s, 8.) + .10 * pow(s, 60.));
   return c;
 }
 vec3 clouds(vec3 c, vec3 d) { float z = max(d.y, .03); vec2 p = d.xz / z * vec2(.055, .125); float n = textureLod(uNoise, p, 0.).r * .65 + textureLod(uNoise, p * 2.7 + .3, 0.).g * .35; return mix(c, mix(uSkyLow, vec3(.95, .9, .84) * max(uSkyLow.g * 1.6, .12), .8), smoothstep(.52, .86, n) * smoothstep(.04, .28, z) * uClouds); }
@@ -72,7 +72,7 @@ precision highp float; precision highp sampler2DShadow;
 #define FACING (gl_FrontFacing ? 1. : -1.)
 #endif
 in vec3 vP, vN, vC; in vec4 vL, vS; out vec4 outColor;
-uniform sampler2D uSlope, uMirror; uniform sampler2DShadow uSunMap; uniform vec4 uTop; uniform vec2 uScreen; uniform vec4 uDisc; uniform float uCut, uSunOn, uTexel, uFlash;
+uniform sampler2D uSlope, uMirror; uniform sampler2DShadow uSunMap; uniform vec4 uTop; uniform vec2 uScreen; uniform vec4 uDisc; uniform float uCar, uCut, uSunOn, uTexel, uFlash;
 ${COMMON}
 ${STUDIO}
 float shade() {
@@ -87,6 +87,11 @@ vec4 brick(vec2 p, vec2 size, float off, float gap) {       // r = joint, g = th
 }
 #define mul(c, k, f) c = mix(c, c * (k), f)
 void main() {
+  #if (KIND == 10 || KIND == 11) && !defined(MIRROR)          // the town and the chariot come and go as a fine grain, so they need no sorting
+    if (fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) < uCut) discard;
+  #elif KIND == 6 || KIND == 7 || KIND == 8
+    if (fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) >= uCar) discard;
+  #endif
   vec3 n0 = normalize(vN) * FACING, n = n0, v = normalize(cameraPosition - vP), c = vC, an = abs(n0); vec4 l = vL * vL * uTop;
   vec2 uv = face(vP, an), dx = face(dFdx(vP), an), dy = face(dFdy(vP), an);
   float side = (1. - smoothstep(.35, .75, an.y)), up = smoothstep(.55, .9, n0.y), ao = sat(max(vL.x * 1.15, vL.w * 1.3)), rough = .9, metal = 0., spec = .02, wet = 0.;
@@ -156,17 +161,17 @@ void main() {
   #endif
   float a = 1.;
   #if KIND == 4 || KIND == 9
-    if (uCut > .5) a = 1. - smoothstep(uDisc.z, uDisc.w, distance(vP, vec3(uDisc.x, 0., uDisc.y)) + mid * 6.);      // the ground ends in a soft circle
+    if (uCut > 0.) a = 1. - uCut * smoothstep(uDisc.z, uDisc.w, distance(vP, vec3(uDisc.x, 0., uDisc.y)) + mid * 6.);      // the ground ends in a soft circle
   #endif
   outColor = vec4(finish(col) * a, a);
 }`;
 
 export const SKYV = /* glsl */`out vec3 vD; uniform mat4 uBack; void main() { vec4 a = uBack * vec4(position.xy, 1., 1.); vD = a.xyz / a.w - cameraPosition; gl_Position = vec4(position.xy, 1., 1.); }`;
-export const SKYF = /* glsl */`precision highp float; in vec3 vD; out vec4 outColor; ${COMMON}
-void main() { vec3 d = normalize(vD), c = clouds(heaven(d), d); c = mix(uHaze, c, smoothstep(-.01, .10, d.y)); float r = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))); outColor = vec4(finish(c) + (r - .5) / 255., 1.); }`;
+export const SKYF = /* glsl */`precision highp float; in vec3 vD; out vec4 outColor; uniform float uCut; ${COMMON}
+void main() { vec3 d = normalize(vD), c = clouds(heaven(d), d); c = mix(uHaze, c, smoothstep(-.01, .10, d.y)); float r = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))); outColor = vec4(finish(c) + (r - .5) / 255., 1.) * (1. - uCut); }`;
 
 export const BULBV = /* glsl */`uniform float uH, uSize; out float vA; void main() { vec4 p = viewMatrix * vec4(position, 1.); float s = uSize * uH * projectionMatrix[1][1] / -p.z; gl_PointSize = clamp(s, 3., 60.); vA = min(1., s * s / 9. + .25); gl_Position = projectionMatrix * p; }`;
-export const BULBF = /* glsl */`precision mediump float; in float vA; out vec4 outColor; void main() { float r = length(gl_PointCoord - .5) * 2.; float k = max(0., 1. - r); float core = (1. - smoothstep(.2, .34, r)); outColor = vec4((vec3(1., .52, .18) * k * k * .55 + vec3(1., .86, .6) * core) * vA, 0.); }`;
+export const BULBF = /* glsl */`precision mediump float; uniform float uGlow; in float vA; out vec4 outColor; void main() { float r = length(gl_PointCoord - .5) * 2.; float k = max(0., 1. - r); float core = (1. - smoothstep(.2, .34, r)); outColor = vec4((vec3(1., .52, .18) * k * k * .55 + vec3(1., .86, .6) * core) * vA * uGlow, 0.); }`;
 
 // Two small repeating pictures made on the graphics chip at the start, so nothing is downloaded for them: cloudy noise at three sizes, and the slopes of it for relief
 export const NOISEF = /* glsl */`precision highp float; in vec2 vU; out vec4 outColor; uniform float uPart;

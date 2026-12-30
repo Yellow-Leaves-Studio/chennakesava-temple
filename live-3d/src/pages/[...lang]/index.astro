@@ -8,7 +8,6 @@ import mandala from '../../assets/mandala.svg?url';
 import kalasas from '../../assets/kalasas.jpg';
 import vishnu from '../../assets/vishnu.jpg';
 import krishna from '../../assets/krishna.jpg';
-import '../../styles/walk.css';
 import festivals from '../../data/festivals.json';
 import { longDate } from '../../lib/words.js';
 import { indiaNow } from '../../lib/status.js';
@@ -37,7 +36,7 @@ const chapters = [L('Start', 'మొదలు'), L('Nine storeys', 'తొమ్
       <img class="mandala" src={mandala} alt="" width="1000" height="1000" />
       <div class="word" aria-hidden="true"><span>{L('Chenna', 'చెన్న')}</span><span>{L('kesava', 'కేశవ')}</span></div>
       <picture class="poster"><source media="(max-aspect-ratio: 4/5)" srcset={still(0, 'tall')} width="720" height="1520" /><img src={still(0, 'wide')} width="1600" height="900" fetchpriority="high" alt={L('The nine-storey ivory temple tower and its striped outer wall', 'తొమ్మిది అంతస్తుల ఆలయ గోపురం, చారల ప్రహరీ గోడ')} /></picture>
-      <canvas class="film" aria-hidden="true"></canvas>
+      <div class="film"></div>
       <div class="shade"></div><div class="veil"></div>
     </div></div>
     <div class="load" id="load" data-sizes={sizes}>
@@ -79,7 +78,6 @@ const chapters = [L('Start', 'మొదలు'), L('Nine storeys', 'తొమ్
       <figcaption><span class="spot" aria-hidden="true"><Image src={towerImg} alt="" width={90} /><i style={`--x:${x / 100};--y:${y / 100}`}></i></span>
         <span><span class="sm mute">{L(where, whereTe)}</span><h3>{L(en, t)}</h3></span></figcaption>
     </figure>)}</div>
-    <p class="model">{L('These three are photos. The walk above is a computer model made from photos: sizes and the layout inside the walls are estimates, the town around it is made up, the chariot’s wheels are a guess, and the carved figures are plain stand-ins.', 'ఈ మూడు ఫోటోలు. పైన కనిపించిన ఆలయం ఫోటోల ఆధారంగా చేసిన కంప్యూటర్ నమూనా: కొలతలు, లోపలి అమరిక అంచనా మాత్రమే. చుట్టూ ఉన్న ఊరు, రథ చక్రాలు ఊహించినవి. శిల్పాలు అసలు రూపాలు కావు.')}</p>
+    <p class="note">{L('These three are photos. The walk above is a computer model made from photos: sizes and the layout inside the walls are estimates, the town around it is made up, the chariot’s wheels are a guess, and the carved figures are plain stand-ins.', 'ఈ మూడు ఫోటోలు. పైన కనిపించిన ఆలయం ఫోటోల ఆధారంగా చేసిన కంప్యూటర్ నమూనా: కొలతలు, లోపలి అమరిక అంచనా మాత్రమే. చుట్టూ ఉన్న ఊరు, రథ చక్రాలు ఊహించినవి. శిల్పాలు అసలు రూపాలు కావు.')}</p>
   </div></section>
-  <script>import '../../lib/walk.js';</script>
 </Base>

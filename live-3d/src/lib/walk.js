@@ -1,8 +1,8 @@
 // The moving walk on Home, drawn live from the 3D model. Scrolling moves the camera; nothing is drawn while the page is still.
 import { SEG } from './camera.js';
-import { pacer } from './pace.js';
+import { stage } from './stage.js';
 const part = (s) => Object.keys(SEG).find((k) => s < SEG[k].to) ?? 'night';
-const root = document.documentElement, walk = document.getElementById('walk'), body = document.body;
+const root = document.documentElement, body = document.body;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (t) => t * t * (3 - 2 * t);
 // colours of the drawn sky and place of the mandala: chapter, three colours, [x in vw, y in vh, size]
 const SKY = [
@@ -29,11 +29,11 @@ function open(lift) {
   return { got: (n, b) => { have[n] = Math.max(have[n] || 0, b); }, step: (q) => { made = Math.max(made, q); }, done: () => { full = true; } };
 }
 
-async function run() {
+async function run(walk, signal) {
   const $ = (q) => walk.querySelector(q), film = $('.film'), chapters = [...walk.querySelectorAll('.ch')], rail = $('.rail'), num = $('.num'), come = document.getElementById('visit'), sky = $('.sky'), mandala = $('.mandala'), word = $('.word'), veil = $('.veil'), shade = $('.shade'), poster = $('.poster');
-  const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; let live = null, whole = false, dead = false, speed = 0, vw, vh, tall, marks, end, cur, dirty = true, visible = true, top = 0;
+  let live = stage.live, whole = false, dead = false, speed = 0, vw, vh, tall, marks, end, cur, dirty = true, visible = true, top = 0;
 
-  const pace = pacer(phone, () => fit()), fit = () => { live?.size(vw, vh, pace.ratio, tall); dirty = true; };
+  const fit = () => { stage.fit(vw, vh); dirty = true; };
   const reach = (s) => { const i = Math.min(5, Math.floor(s)); return top + marks[i] + (marks[i + 1] - marks[i]) * (s - i) / (i === 5 ? .5 : 1); };
   let spot = null, floor = 0;
   // words taller than the space under the header would never be seen whole: strong zoom, very short windows. Those get the plain page
@@ -56,7 +56,7 @@ async function run() {
   function draw(s) {
     if (dead) return;
     const p = part(s);
-    if (live && (whole || p === 'cut')) { live.draw(s); if (held !== -2) { held = -2; film.style.visibility = ''; poster.style.visibility = 'hidden'; } }
+    if (live && (whole || p === 'cut')) { stage.draw(s); if (held !== -2) { held = -2; film.style.visibility = ''; poster.style.visibility = 'hidden'; } }
     else { const i = clamp(Math.round(s), 0, 5); if (held !== i) { held = i; film.style.visibility = 'hidden'; poster.style.visibility = ''; poster.firstElementChild.srcset = `${walk.dataset.src}tall/still-${i}.webp`; poster.lastElementChild.src = `${walk.dataset.src}wide/still-${i}.webp`; poster.classList.toggle('fill', i > 2); } }      // until that scene is ready: its still picture
     dirty = false;
     const [c, m] = keyed(SKY, s, (a, b, t) => { t = smooth(t); return [a[1].map((q, j) => hex(q, b[1][j], t)), a[2].map((q, j) => mix(q, b[2][j], t))]; });
@@ -75,9 +75,9 @@ async function run() {
     });
   }
   measure(); 
-  const toHash = () => { const i = chapters.findIndex((c) => c.id && `#${c.id}` === location.hash); if (i > 0 && !dead) scrollTo({ top: reach(i), behavior: 'instant' }); }; toHash(); if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(toHash)); addEventListener('hashchange', toHash);      // an address that names a chapter opens where its words show
-  cur = Math.min(place(), 5.5 - 1e-4); addEventListener('resize', measure); document.fonts?.ready.then(measure);
-  new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: '200px' }).observe(walk);
+  const toHash = () => { const i = chapters.findIndex((c) => c.id && `#${c.id}` === location.hash); if (i > 0 && !dead) scrollTo({ top: reach(i), behavior: 'instant' }); }; toHash(); if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(toHash), { signal }); addEventListener('hashchange', toHash, { signal });      // an address that names a chapter opens where its words show
+  cur = Math.min(place(), 5.5 - 1e-4); addEventListener('resize', measure, { signal }); document.fonts?.ready.then(() => signal.aborted || measure());
+  const eyes = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: '200px' }); eyes.observe(walk); signal.addEventListener('abort', () => eyes.disconnect());
   walk.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); const i = chapters.findIndex((c) => `#${c.id}` === a.getAttribute('href')); scrollTo({ top: walk.offsetTop + (i < 0 ? come.offsetTop : dead ? chapters[i].offsetTop : marks[i]), behavior: calmNow() ? 'auto' : 'smooth' }); const to = i < 0 ? come : chapters[i]; to.tabIndex = -1; to.focus({ preventScroll: true }); });
   // keyboard: when focus lands on a link inside a hidden chapter, bring that chapter up
   walk.addEventListener('focusin', (e) => { if (dead || !e.target.matches(':focus-visible')) return; const i = chapters.indexOf(e.target.parentElement.closest('.ch')); if (i >= 0 && Math.abs(place() - i) > .1) scrollTo({ top: walk.offsetTop + marks[i], behavior: 'auto' }); });
@@ -88,28 +88,28 @@ async function run() {
     if (!past && at) scrollTo({ top: walk.offsetTop + chapters[at].offsetTop, behavior: 'instant' }); opening.done();
   }
   const opening = open(() => { if (cur < .6 && live) { live.back(.2); draw(cur); start = performance.now(); } });
-  started = true; if (cramped()) fallBack(); matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => { if (e.matches) fallBack(); });
+  started = true; stage.take(film, fallBack); if (cramped()) fallBack();
   let prev = 0, busy = false;
   function loop(now = 0) {
-    const dt = now - prev; prev = now; if (dead) return; spot = { s: place(), past: scrollY - end };
+    const dt = now - prev; prev = now; if (dead || signal.aborted) return; spot = { s: place(), past: scrollY - end };
     if (visible) {
-      const to = Math.min(place(), 5.5 - 1e-4), moved = drifting(now) || to !== cur || dirty || scrollY > end !== (before.past ?? false);
+      const to = Math.min(place(), 5.5 - 1e-4), moved = drifting(now) || stage.gliding || to !== cur || dirty || scrollY > end !== (before.past ?? false);
       if (to !== cur) {                                                       // a soft spring: the speed itself changes smoothly, so wheel clicks and slow scrolling both come out as one glide
         const w = 13, h = Math.min(100, dt) / 1000, e = Math.exp(-w * h), d = cur - to, q = (speed + w * d) * h; cur = to + (d + q) * e; speed = (speed - w * q) * e;
         if (Math.abs(to - cur) < .00008 && Math.abs(speed) < .001) { cur = to; speed = 0; }
       }
-      if (moved) { if (busy && live && dt < 200) pace.tick(dt); before.past = scrollY > end; draw(cur); } busy = moved;
+      if (moved) { if (busy && live && dt < 200) stage.pace.tick(dt); before.past = scrollY > end; draw(cur); } busy = moved;
       if (cur > 5) { const o = clamp(1 - (scrollY - top - marks[6]) / (vh * .28)); put('bye', o, () => { const h = chapters[5].querySelector('.hold'); h.style.opacity = o; h.style.pointerEvents = o > .3 ? '' : 'none'; }); } else before.bye = null;   // the last words fade before they slide under the header
     }
     requestAnimationFrame(loop);
   }
   loop();
   // the loading screen is up; fetch three.js and the models side by side
-  if (dead) return;
+  if (dead) return; const off = () => dead || signal.aborted;
   try {
-    const { makeLive } = await import('./live.js'), l = await makeLive(film, walk.dataset.base, { phone, got: opening.got, step: opening.step, lost: fallBack }); if (import.meta.env.DEV || location.hash === '#probe') window.temple = l;
-    if (dead) return; l.size(vw, vh, pace.ratio, tall); live = l; dirty = true; await l.rest(); if (dead) return; whole = true; dirty = true; root.dataset.live = 'ready'; draw(cur); await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 300); }); opening.done();
-  } catch (e) { console.error(e); fallBack(); }                                        // the still pictures take over
+    const l = await stage.load(walk.dataset.base, true, opening.got, opening.step);
+    if (off()) return; live = l; fit(); await l.rest(true, [3, 4, 5]); if (off()) return; whole = true; dirty = true; root.dataset.live = 'ready'; draw(cur); await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 300); }); opening.done();
+  } catch (e) { console.error(e); stage.lost(); }                                        // the still pictures take over
 }
-const calmNow = () => matchMedia('(prefers-reduced-motion: reduce)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
-if (walk && !calm && document.createElement('canvas').getContext('webgl2')) { root.classList.add('live'); run(); }
+const calmNow = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function startWalk(walk, signal) { if (!stage.dead) { root.classList.add('live'); run(walk, signal); signal.addEventListener('abort', () => { root.classList.remove('live'); delete root.dataset.live; }); } }

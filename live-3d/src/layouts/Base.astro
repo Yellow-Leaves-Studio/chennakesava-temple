@@ -2,6 +2,9 @@
 import { getImage } from 'astro:assets';
 import tower from '../assets/og.jpg';
 import '../styles/site.css';
+import '../styles/walk.css';
+import '../styles/cine.css';
+import mandala from '../assets/mandala.svg?url';
 import { fonts } from '../lib/fonts.js';
 import { base, link, NAV, PHOTO, ENGLISH_ONLY } from '../lib/site.js';
 import hours from '../data/hours.json';
@@ -46,6 +49,7 @@ const schema = {
 <body class={home ? 'onwalk' : ''}>
   <a class="skip" href="#main">{L('Skip to content', 'నేరుగా సమాచారానికి')}</a>
   <div class="site">
+    <div class="cine" id="cine" data-base={base} aria-hidden="true"><img class="ring" src={mandala} alt="" width="800" height="800" loading="lazy" /><div class="wash"></div><div class="cv"></div></div>
     <header><div class="w">
       <a class="id" href={link('', te)}>{L('Chennakesava Swamy Temple', 'చెన్నకేశవ స్వామి ఆలయం')}</a>
       <nav aria-label={L('Main', 'ప్రధాన')}>
@@ -62,12 +66,18 @@ const schema = {
       <div class="c"><h2>{L('Photos', 'ఫోటోలు')}</h2><p><a href={PHOTO}>Ramireddy</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p><p>{L('Cropped and retouched: wires and background removed.', 'కత్తిరించి, తీగలు, నేపథ్యం తొలగించినవి.')}</p></div>
     </div></footer>
   </div>
+  <p class="skip" id="told" aria-live="polite"></p>
   <script>
+    import { startWalk } from '../lib/walk.js';
+    import { startScene } from '../lib/cine.js';
+    import { startTurn } from '../lib/turn.js';
+    import { router } from '../lib/go.js';
+    import { stage } from '../lib/stage.js';
     import hours from '../data/hours.json';
     import festivals from '../data/festivals.json';
     import { status, festivalState, isDhanurmasam, dayPlan, indiaNow, addDays, weekday } from '../lib/status.js';
     import { say, festivalNote, dayCard, hoursLine, bar, along } from '../lib/words.js';
-    const te = document.documentElement.lang === 'te';
+    let te;
     const all = (q) => document.querySelectorAll(q);
     const put = (q, text) => all(q).forEach((e) => { if (e.textContent !== text) e.textContent = text; });
 
@@ -88,13 +98,12 @@ const schema = {
       all('[data-bar]').forEach((e) => { const h = bar(plan, te); if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } });
       all('[data-now]').forEach((e) => { const x = along(minutes); e.hidden = x < 0 || x > 100; e.style.left = `${x}%`; e.dataset.at = x < 8 ? 'start' : x > 92 ? 'end' : ''; });
     }
-    paint();
     setInterval(paint, 30000);
     // a page left open in a tab must be right the moment someone comes back to it
     document.addEventListener('visibilitychange', () => document.hidden || paint());
 
-    const day = document.getElementById('day');
-    if (day) {
+    function dayPicker() {
+      const day = document.getElementById('day'); if (!day) return;
       const out = document.getElementById('day-out'), hint = out.innerHTML, picks = [...all('[data-add]')];
       const el = (tag, text) => Object.assign(document.createElement(tag), text === undefined ? {} : { textContent: text });
       const dateOf = (b) => {
@@ -121,6 +130,12 @@ const schema = {
       day.addEventListener('input', show);
       show();
     }
+    if (location.hash === '#probe') window.stage = stage;      // for the tests
+    // every page starts here, whether the browser opened it or the temple stayed and only the words changed
+    router(() => {
+      const end = new AbortController(), q = (s) => document.querySelector(s), walk = q('#walk'), win = q('[data-scene]'), box = q('[data-turn]'); te = document.documentElement.lang === 'te'; paint(); dayPicker();
+      if (box) startTurn(box, end.signal); if (walk) startWalk(walk, end.signal); const off = win && startScene(win, end.signal); return () => { end.abort(); off?.(); };
+    });
   </script>
 </body>
 </html>

@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import Today from '../../components/Today.astro';
 import Pic from '../../components/Pic.astro';
-import Cine from '../../components/Cine.astro';
 import Still from '../../components/Still.astro';
 import gateway from '../../assets/gateway.jpg';
 import hours from '../../data/hours.json';
@@ -27,13 +26,12 @@ const rules = list(facts.before, isRule), help = list([...facts.before.filter((f
 <Base page="visit" te={te} title={L('Visit: hours and directions | Chennakesava Swamy Temple', 'సందర్శన: సమయాలు, దారి | చెన్నకేశవ స్వామి ఆలయం')}
   description={L('Opening hours for today and any other day, directions, and what to know before visiting Chennakesava Swamy Temple, Markapuram.', 'మార్కాపురం చెన్నకేశవ స్వామి ఆలయం: ఈ రోజు సమయాలు, దారి, వచ్చే ముందు తెలుసుకోవలసినవి.')}>
   <noscript><style>.pick,.visit .day{display:none!important}</style></noscript>
-  <Cine now="arrive" />
   <section class="win silk visit" data-scene="arrive"><Still name="arrive" byHour first alt={L('The temple tower and gateway seen from the street, as a computer model', 'వీధి నుంచి కనిపించే ఆలయ గోపురం, ద్వారం: కంప్యూటర్ నమూనా')} /><div class="w">
     <div class="hello"><h1>{L('Visit', 'సందర్శన')}</h1>
       <div class="side fact"><Today te={te} /></div>
       <div class="day" aria-hidden="true"><div data-bar set:html={bar(today, te)} style="display:contents"></div><i data-now hidden><b>{L('Now', 'ఇప్పుడు')}</b></i></div>
       <nav class="jump" aria-label={L('On this page', 'ఈ పేజీలో')}><a href="#getting-here">{L('Getting here', 'ఎలా చేరుకోవాలి')}</a><a href="#hours">{L('Hours for every day', 'అన్ని రోజుల సమయాలు')}</a></nav></div>
-    <div class="card stack" id="getting-here"><h2>{L('Getting here', 'ఎలా చేరుకోవాలి')}</h2>
+    <section class="card stack" id="getting-here"><h2>{L('Getting here', 'ఎలా చేరుకోవాలి')}</h2>
         <p>{L('Clock Tower Circle, Markapuram, Andhra Pradesh 523316', 'క్లాక్ టవర్ సర్కిల్, మార్కాపురం, ఆంధ్రప్రదేశ్ 523316')}</p>
         <p><a class="btn" href={MAP}>{L('Get directions', 'దారి చూడండి')}</a></p>
         <table><tbody>
@@ -41,35 +39,26 @@ const rules = list(facts.before, isRule), help = list([...facts.before.filter((f
           <tr><th scope="row">{L('Bus stand', 'బస్టాండ్')}</th><td>{L('In town. Distance not confirmed', 'ఊరిలోనే. దూరం ధ్రువీకరించలేదు')}</td></tr>
           <tr><th scope="row">{L('Markapur Road station', 'మార్కాపూర్ రోడ్ స్టేషన్')}</th><td>{L('About 5 km, not confirmed', 'సుమారు 5 కి.మీ, ధ్రువీకరించలేదు')}</td></tr>
         </tbody></table>
-      <Pic src={gateway} sizes="(max-width: 860px) 100vw, 590px" alt={L('The temple gateway, with mint green walls and a red board above', 'ఆలయ ద్వారం, పైన ఎర్ర బోర్డు')} caption={L('Look for this gateway. The red board carries the temple’s name.', 'ఈ ద్వారం గుర్తుపెట్టుకోండి. ఎర్ర బోర్డుపై ఆలయం పేరు ఉంటుంది.')} /></div>
-  </div></section>
-  <div class="edge"></div>
-  <div class="w body">
-    <section class="sec grid" id="hours">
+      <Pic src={gateway} sizes="(max-width: 860px) 100vw, 590px" alt={L('The temple gateway, with mint green walls and a red board above', 'ఆలయ ద్వారం, పైన ఎర్ర బోర్డు')} caption={L('Look for this gateway. The red board carries the temple’s name.', 'ఈ ద్వారం గుర్తుపెట్టుకోండి. ఎర్ర బోర్డుపై ఆలయం పేరు ఉంటుంది.')} /></section>
+    <section class="card stack" id="hours">
       <h2>{L('Opening hours', 'దర్శన సమయాలు')}</h2>
-      <div class="stack">
         <table class="hours"><thead><tr><td>&nbsp;</td><th scope="col" data-col="week">{L('Sunday to Friday', 'ఆదివారం – శుక్రవారం')} <span class="tag" hidden>{L('Today', 'ఈ రోజు')}</span></th><th scope="col" data-col="sat">{L('Saturday', 'శనివారం')} <span class="tag" hidden>{L('Today', 'ఈ రోజు')}</span></th></tr></thead>
           <tbody>{rows.map(([a, b, c]) => <tr><th scope="row">{a}</th><td data-col="week">{b}</td><td data-col="sat">{c}</td></tr>)}</tbody></table>
         <p>{L('Sources disagree about midday. One listing shows no break, another shows a break on Saturday only, and two say it closes from 12 to 5 every day. Those two also give 9:00 PM as closing time. We show the earlier time, 8:30 PM. Plan for the morning or the evening.', 'మధ్యాహ్నం గురించి వివరాల్లో తేడా ఉంది. ఒక జాబితా విరామం లేదని, మరొకటి శనివారం మాత్రమే విరామం ఉందని చెబుతున్నాయి. మరో రెండు ప్రతి రోజూ 12 నుంచి 5 వరకు మూసి ఉంటుందని, రాత్రి 9:00 వరకు తెరిచి ఉంటుందని చెబుతున్నాయి. మేము ముందు సమయం 8:30 చూపిస్తున్నాం. ఉదయం లేదా సాయంత్రం రావడం మంచిది.')}</p>
         <p class="sm mute">{L(`India time. Last checked on ${checked}.`, `భారత కాలమానం. చివరిగా చూసిన తేదీ: ${checked}.`)} <a href={link('about', te)}>{L('See the sources', 'మూలాలు చూడండి')}</a></p>
-      </div>
     </section>
-  </div>
-  <section class="pale"><div class="w grid pick">
+    <section class="card pick">
     <div><h2>{L('Which day are you coming?', 'మీరు ఏ రోజు వస్తున్నారు?')}</h2>
       <div class="row"><button type="button" data-add="0">{L('Today', 'ఈ రోజు')}</button><button type="button" data-add="1">{L('Tomorrow', 'రేపు')}</button><button type="button" data-add="sat">{L('Saturday', 'శనివారం')}</button><button type="button" data-add="sun">{L('Sunday', 'ఆదివారం')}</button></div>
       <label for="day">{L('Or another date', 'లేదా మరో తేదీ')}</label><input type="date" id="day" /></div>
     <div id="day-out" aria-live="polite"><p>{L('Choose a day and its hours appear here.', 'రోజును ఎంచుకోండి, సమయాలు ఇక్కడ కనిపిస్తాయి.')}</p></div>
-  </div></section>
-  <div class="w body">
-    <section class="sec grid">
+    </section>
+    <section class="card stack">
       <h2>{L('If someone walks slowly', 'నెమ్మదిగా నడిచేవారు ఉంటే')}</h2>
-      <div class="stack">
         <p class="lead">{L('Come in the morning or evening, not midday. Ask at the entrance about steps and seating before everyone gets down.', 'ఉదయం లేదా సాయంత్రం రండి, మధ్యాహ్నం వద్దు. అందరూ దిగేముందు మెట్లు, కూర్చునే చోటు గురించి ద్వారం దగ్గర అడగండి.')}</p>
         {known.length > 0 && <table><tbody>{known.map((f) => <tr><th scope="row">{L(f.en, f.te)}</th><td>{L(f.fact.en, f.fact.te)}</td></tr>)}</tbody></table>}
         {help && <p>{L(`Do not count on ${help}. We could not confirm them.`, `${help}: ఇవి ఉన్నాయో లేదో ధ్రువీకరించలేదు. వాటిపై ఆధారపడవద్దు.`)}</p>}
         {rules && <p>{L(`We could not confirm any rules on ${rules}.`, `${rules}: నియమాలు ధ్రువీకరించలేదు.`)}</p>}
-      </div>
     </section>
-  </div>
+  </div></section>
 </Base>

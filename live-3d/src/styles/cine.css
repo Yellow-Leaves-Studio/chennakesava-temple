@@ -1,53 +1,69 @@
-/* The live temple behind the inner pages. The canvas is fixed; .win sections are windows onto it and everything else covers it.
-   Without 3D the same windows show their own still pictures, so the page reads the same. */
-.cine{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;overflow:hidden;background:#2a0313}
-.cine canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}.cine-on .cine canvas{opacity:1}
-.cine::before,.cine::after{content:"";position:absolute;inset:0;background:linear-gradient(#6d0930,#b81249 52%,#f0a13a 96%)}.cine::before{background:linear-gradient(#e59a06,#f8bd12 52%,#ffdf85 92%);z-index:-1}
-.cine{isolation:isolate}.cine::after{z-index:-1;transition:opacity .6s}.cine[data-view=climb]::after{opacity:0}
-.ring{position:absolute;left:75%;top:46%;width:min(92vh,60vw);height:auto;translate:-50% -50%}
-:where(main:has(>.cine)>*){position:relative;z-index:1;background-color:var(--paper)}
-:where(.site:has(.cine))>:is(header,footer){position:relative;z-index:1}
-.win{position:relative;z-index:1;isolation:isolate;color:#fff;background:none}
-.win>.still{position:absolute;inset:0;z-index:-2}.win>.still img{position:sticky;top:0;width:100%;height:100vh;height:100lvh;object-fit:cover;transition:opacity .6s}.win>.still picture{display:contents}.cine-on .win>.still img{opacity:0}
-.win::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#2a0313e0,#2a0313a6 36%,transparent 66%);pointer-events:none}.climb::before{display:none}
-.win .hello{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 72px);min-height:calc(100svh - 72px);max-width:680px;padding-block:var(--s7)}
-.win .fact{margin-top:var(--s5)}.win .lead{max-width:34ch;margin-top:var(--s3)}.win .jump{margin-top:var(--s6);max-width:480px}
-.win .btn{background:var(--gold);color:var(--ink)}.win .btn:hover{background:var(--gold-soft)}
-.card{width:min(100%,540px);padding:var(--s6);border-radius:var(--r);border-top:6px solid var(--gold);background:var(--paper);color:var(--ink)}
-.silk .card h2,.card h2{color:var(--ink)}.silk .card .date{color:var(--crimson)}.win .card .btn{background:var(--maroon);color:#fff}.win .card .btn:hover{background:var(--crimson)}
-.card td,.card th{padding-block:var(--s3);padding-right:var(--s4)}.card figure img{max-height:300px;object-fit:cover}
-/* About: the whole model, turned by hand */
-.pin{position:absolute;left:0;top:0;opacity:0;transition:opacity .4s}.cine-on .pin{opacity:1}.pin i,.marks li::before{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--ink);font:700 17px/1 "Baloo Tammudu 2",sans-serif;padding-top:3px}.pin i{translate:-50% -50%;border:2px solid var(--maroon)}
-.grab{position:absolute;inset:0;touch-action:pan-y;display:none}.cine-on .grab{display:block;cursor:grab}.cine-on .grab.held{cursor:grabbing}.model .w{pointer-events:none}.model :is(h1,h2,p,.card){pointer-events:auto}
-.model .spin{position:sticky;bottom:24px;left:auto;translate:none;width:max-content;margin:-48px 14vw 0 auto}.model{padding-bottom:24px}.cine-on .model .spin{visibility:visible}
-.model .hello{max-width:520px}.model>.w{padding-bottom:20vh}
-.marks{display:grid;gap:var(--s4);counter-reset:k}.marks li{display:grid;grid-template-columns:32px 1fr;column-gap:var(--s3);counter-increment:k}.marks li::before{content:counter(k);grid-row:1/3}.marks b{line-height:32px}
-/* Visit */
-.visit .day{margin-top:56px;margin-bottom:40px}.visit>.w{padding-bottom:26vh}.visit .card{margin-top:22vh}
-/* History */
-.climb .w{display:grid;gap:56vh;padding-block:22vh 46vh}
-.sunlit::before{background:linear-gradient(90deg,#1d0410e0,#1d041099 36%,transparent 60%)}.sunlit .w{min-height:190vh;padding-block:0 18vh}.sunlit .tx{position:sticky;top:26vh;padding-top:26vh}.sunlit .sm{margin-top:var(--s5)}
-/* Festivals */
-.before .w{display:grid;gap:44vh;padding-block:30vh 34vh}.before h2{margin-block:var(--s1) var(--s3)}
-.feast .w{min-height:150vh;padding-block:0 14vh}.feast .tx{position:sticky;top:20vh;padding-block:20vh 0!important;max-width:600px}
-.procession .tx{max-width:560px}.procession>.w{padding-bottom:26vh}
-.days{display:grid;gap:26vh;margin-block:14vh 14vh}.days li{position:relative;padding-left:96px;width:min(100%,460px);max-width:none}.days svg{position:absolute;left:24px;top:26px;width:52px;height:52px}.days .main svg{width:68px;height:68px;left:16px;top:22px}
-.days .big{display:block;font-size:var(--t4);line-height:1.2;color:var(--crimson)}.days .main .big{font-size:var(--t5)}.days .main p{font-size:var(--t3)}.days .tag{margin-top:var(--s3)}
+/* One live temple behind every page. The canvas is fixed and outlives the pages (lib/stage.js, lib/go.js); .win is the page's words over it.
+   Without 3D the same page shows its own still picture, so it reads the same. */
+.cine{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;overflow:hidden;background:linear-gradient(#6d0930,#b81249 52%,#f0a13a 96%)}
+.cv,.wash{position:absolute;inset:0}.cv canvas{display:block;width:100%;height:100%}.cv{opacity:0;transition:opacity .6s}.cine-on .cv{opacity:1}
+.ring{position:absolute;left:76%;top:46%;width:min(92vh,60vw);height:auto;translate:-50% -50%;transition:opacity .9s}.wash{opacity:0;transition:opacity .9s}.fromhome .ring{opacity:0;transition:none}.fromhome .wash{opacity:1;transition:none}
+:where(#main>*){position:relative;z-index:1;background-color:var(--paper)}#main{position:relative;z-index:1}
+:where(.site)>:is(header,footer){position:relative;z-index:2}
 
-@media (max-width:860px){.card.card{padding-inline:20px;margin-inline:0}.days .card.card{padding-left:88px}.win .hello{min-height:calc(100vh - 110px);min-height:calc(100svh - 110px);padding-block:var(--s6)}}
-@media (max-width:1180px) and (min-aspect-ratio:4/5){.win::before{background:linear-gradient(90deg,#2a0313e6,#2a0313c4 50%,transparent 80%)}.win .hello{max-width:min(680px,56vw)}}
-/* phones held sideways: the words keep to the left half, the temple to the right */
-@media (max-width:950px) and (min-aspect-ratio:4/5){.win .hello,.win .card,.win .tx,.win .w>.sm,.days li{max-width:54vw}.model .spin{margin-right:8vw}}
+/* the words change, the temple stays */
+.leaving :is(.win>.w,.win>.spin,.pins,.home,footer){opacity:0;transition:opacity .2s;pointer-events:none}
+.arriving :is(.win>.w,.win>.spin,.pins,footer,.home .hold,.home .rail,.home .word){opacity:0!important}.arriving .win>.w{translate:0 18px}
+.arrived :is(.win>.w,.win>.spin,.pins,footer,.home .hold,.home .rail,.home .word){transition:opacity .7s,translate .8s cubic-bezier(.2,.7,.3,1)}
+.dip .cine .cv,.dip .film{opacity:0;transition:opacity .2s}.film{transition:opacity .5s}
+
+.win{position:relative;z-index:1;isolation:isolate;color:#fff;background:none}
+.win>.still{position:absolute;inset:0;z-index:-2}.win>.still img{position:sticky;top:0;width:100%;height:100vh;height:100lvh;object-fit:cover;transition:opacity .6s}.win>.still picture{display:contents}.cine-on .win>.still img{opacity:0}.arriving .win>.still{display:none}
+.win::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#2a0313e0,#2a0313a6 36%,transparent 66%);pointer-events:none}
+.win>.w{display:grid;gap:clamp(40px,9vh,96px);padding-bottom:22vh}.win>.w>*{min-width:0}
+.win .hello{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 72px);min-height:calc(100svh - 72px);width:100%;max-width:680px;padding-block:var(--s7)}
+.win .fact{margin-top:var(--s5)}.win .lead{max-width:36ch}.win .hello .lead{margin-top:var(--s3)}.win .jump{margin-top:var(--s6);max-width:480px}
+.win .btn{background:var(--gold);color:var(--ink)}.win .btn:hover{background:var(--gold-soft)}
+
+.card{position:relative;width:min(100%,620px);padding:var(--s6);border-radius:var(--r);border-top:6px solid var(--gold);background:var(--paper);color:var(--ink);scroll-margin-top:24px}
+.silk .card h2,.card h2{color:var(--ink);font-size:34px}.card h2:lang(te):lang(te):lang(te){font-size:29px}.silk .card .date,.card .legend{color:var(--crimson)}.win .card:not(.night) .btn{background:var(--maroon);color:#fff}.win .card:not(.night) .btn:hover{background:var(--crimson)}.card .btn{height:auto;padding-block:10px;text-align:center}
+.card .lead{max-width:none}.card:not(.stack) h2+p,.win .tx h2+p,.card .date+h2{margin-top:var(--s2)}#tower figure{max-width:330px}
+.card td,.card th{padding-block:var(--s3);padding-right:var(--s4)}.card figure img{max-height:300px;object-fit:cover}
+.silk .card.night{background:var(--maroon);color:#fff}.silk .card.night h2{color:var(--gold-soft)}
+/* Visit */
+.visit .day{margin-top:56px;margin-bottom:40px}.card .hours th:first-child{width:104px}.card.pick #day-out{margin-top:var(--s5);min-height:110px}.win .fact .key{margin-block:4px 6px}
+/* History */
+.card.legends svg{width:96px;height:96px;padding:14px;margin-bottom:var(--s4);background:var(--crimson);fill:none;stroke:var(--gold-soft);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;border-radius:50%;box-shadow:0 0 0 4px var(--paper),0 0 0 8px var(--gold);margin-left:8px;margin-top:8px}
+.card .cut{grid-template-columns:1fr;gap:var(--s4);margin-block:var(--s5)}.card .cut li{display:grid;grid-template-columns:150px 1fr;gap:var(--s4);align-items:center;max-width:none}.card .cut .big{font-size:64px}.card .cut p{margin:0}
+/* Festivals */
+.festivals .garland{--h:120px;margin-top:var(--s7);font-size:14px}.festivals .garland li{color:#fff}.festivals .garland li svg{--f:36px;width:var(--f);height:var(--f);margin:calc(var(--f)/-2) calc(50% - var(--f)/2) 6px}.festivals .garland .lit svg{--f:48px}.festivals .garland .main svg{--f:62px}
+.card.ratha{padding-bottom:var(--s5);background:radial-gradient(70% 50% at 50% 26%,#8d1f55,#5a0b30 60%,#3a0620)!important}.card.ratha::before{left:50%;top:0;width:560px;translate:-50% -8%;max-width:none}.card.ratha>*{position:relative}.card.ratha .car{width:min(100%,420px);margin:0 auto 56px}
+.silk .card.ratha .lab,.silk .card.feast .lab{color:var(--gold)}.card.ratha h2,.card.feast h2{font-size:52px}.card.ratha h2:lang(te):lang(te):lang(te),.card.feast h2:lang(te):lang(te):lang(te){font-size:36px}.card.feast .lead{margin-block:var(--s3) var(--s5);max-width:none}
+.days{display:grid;gap:clamp(28px,6vh,64px);margin:0}.days li{position:relative;padding-left:96px;width:min(100%,500px);max-width:none}.days svg{position:absolute;left:24px;top:26px;width:52px;height:52px}.days .main svg{width:68px;height:68px;left:16px;top:22px}
+.days .big{display:block;font-size:var(--t4);line-height:1.2;color:var(--crimson)}.days .main .big{font-size:var(--t5)}.days .main p{font-size:var(--t3)}.days .tag{margin-top:var(--s3)}
+.win .tx{max-width:560px}.card .cars{grid-template-columns:1fr;border-top:0;border-left:4px solid var(--gold);gap:var(--s5);margin:var(--s5) 0 var(--s5) 10px;padding-left:var(--s5)}.card .cars li{padding:0;max-width:none}.card .cars li::before{top:4px;left:-36px}
+/* About: the whole model, turned by hand */
+.pins{position:fixed;inset:0;z-index:-1;opacity:0;pointer-events:none}.cine-on .pins{opacity:1}.pin{position:absolute;left:0;top:0}.pin i,.marks li::before{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--ink);font:700 17px/1 "Baloo Tammudu 2",sans-serif;padding-top:3px}.pin i{translate:-50% -50%;border:2px solid var(--maroon)}
+.grab{position:absolute;inset:0;touch-action:pan-y;display:none}.cine-on .grab{display:block;cursor:grab}.cine-on .grab.held{cursor:grabbing}.model>.w{pointer-events:none}.model :is(h1,p,.card){pointer-events:auto}
+.model .spin{position:sticky;bottom:24px;left:auto;translate:none;width:max-content;margin:-48px 14vw 0 auto}.cine-on .model .spin{visibility:visible}.model{padding-bottom:24px}
+.model .hello{max-width:520px}
+.marks{display:grid;gap:var(--s4);counter-reset:k}.marks li{display:grid;grid-template-columns:32px 1fr;column-gap:var(--s3);counter-increment:k}.marks li::before{content:counter(k);grid-row:1/3}.marks b{line-height:32px}
+.card.vow{background:var(--gold)}.card .src{margin-top:var(--s4)}
+.card.proof{display:grid;grid-template-columns:180px 1fr;gap:var(--s5);align-items:center}.card.proof .tile{grid-column:auto;grid-row:auto;padding:var(--s4) var(--s4) 0}.card.proof .words{grid-column:auto}.card.proof .words>*+*{margin-top:var(--s3)}
+
+@media (max-width:440px){.card :is(td,th){overflow-wrap:anywhere}.stack.card.card{overflow-x:visible}.card.ratha dt:lang(te){font-size:27px}.card.feast h2:lang(te):lang(te):lang(te){font-size:27px}header nav:lang(te) a{font-size:14.5px;padding-inline:4px;white-space:nowrap}.card .hours th:first-child{width:78px}.card .hours :is(td,th){padding-left:var(--s2);padding-right:4px}.card .hours:lang(te){font-size:15px}}
+@media (max-width:860px){.card.card{padding-inline:20px;margin-inline:0}.days .card.card{padding-left:88px}.win .hello{min-height:calc(100vh - 110px);min-height:calc(100svh - 110px);padding-block:var(--s6)}.card.proof{grid-template-columns:1fr}.card.proof .tile{width:min(100%,220px)}.card .cut li{grid-template-columns:112px 1fr}.card .cut .big{font-size:50px}.card h2{font-size:30px}}
+@media (max-width:1180px) and (min-aspect-ratio:4/5){.win::before{background:linear-gradient(90deg,#2a0313e6,#2a0313c4 50%,transparent 80%)}.win .hello{max-width:min(680px,56vw)}.card{max-width:58vw}.card.proof{grid-template-columns:1fr}.card.proof .tile{width:min(100%,220px)}}
+/* phones held sideways: the words keep to the left, the temple to the right */
+@media (max-width:950px) and (min-aspect-ratio:4/5){.win .hello,.win .card,.win .tx,.win .w>.sm,.days li{max-width:56vw}.model .spin{margin-right:8vw}.win .festivals .hello{max-width:none}}
 /* upright screens: words above, temple below */
 @media (max-aspect-ratio:4/5){
   .ring{left:50%;top:62%;width:118vw}
   .win .hello{justify-content:flex-start}
-  .win::before{background:linear-gradient(#2a0313f0,#2a0313cc 40vh,transparent 70vh)}.climb::before,.sunlit::before,.feast::before{display:none}
-  .visit::before,.procession::before{background:linear-gradient(#2a0313f0,#2a0313cc 60vh,transparent 92vh)}
+  .win>.w{gap:16vh}
+  .win::before{background:linear-gradient(#2a0313f0,#2a0313c0 34vh,transparent 58vh)}
+  .visit::before{background:linear-gradient(#2a0313f0,#2a0313c9 56vh,#2a0313a8 72vh,transparent 88vh)}.festivals::before,.procession::before{background:linear-gradient(#2a0313f0,#2a0313c0 42vh,transparent 66vh)}
   .model::before{background:linear-gradient(#2a0313f0,#2a0313cc 24vh,transparent 48vh)}
-  .sunlit .tx,.feast .tx,.procession .tx,.procession .w>.sm{padding:20px!important;border-radius:var(--r);background:#2a0313e0}
-  .sunlit .tx{top:54vh;margin-top:54vh}.feast .tx{top:auto;margin-top:62vh}.feast .w{min-height:0;padding-bottom:52vh}.feast .tx h2:not(:lang(te)){font-size:clamp(28px,9vw,36px)}.feast .btn{height:auto}
+  .procession .tx,.procession .w>.sm{padding:20px;border-radius:var(--r);background:#2a0313e0}
+  .card.ratha h2,.card.feast h2{font-size:clamp(28px,9vw,40px)}
   .model .spin{position:absolute;top:calc(100svh - 190px);left:50%;translate:-50% 0;bottom:auto;margin:0}
 }
-@media print{.cine,.still{display:none!important}.win{color:#1c0a10}.win *{min-height:0!important}.win .w,.win .card,.days{padding-block:12px!important;margin-block:0!important;gap:12px!important}}
+@media (max-aspect-ratio:4/5) and (max-height:720px){.win.win::before{background:linear-gradient(#2a0313f0,#2a0313c9 82vh,transparent 100vh)}.win.model::before{background:linear-gradient(#2a0313f0,#2a0313c9 44vh,transparent 62vh)}}
+@media (max-width:349px){.model .hello .lead{background:#2a0313e0;box-shadow:0 0 0 8px #2a0313e0;border-radius:2px}}
+@media print{.cine,.still,.pins{display:none!important}.win{color:#1c0a10}.win *{min-height:0!important}.win .w,.win .card,.days{padding-block:12px!important;margin-block:0!important;gap:12px!important}}
 @media (forced-colors:active){.win::before{display:none}.win .hello,.win .tx{background:Canvas;padding-inline:16px}.card{border:1px solid CanvasText}}

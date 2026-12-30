@@ -5,7 +5,6 @@ import festivals from '../../../data/festivals.json';
 import { longDate } from '../../../lib/words.js';
 import { link, langs, ETV, JYOTHY } from '../../../lib/site.js';
 import Flower from '../../../components/Flower.astro';
-import Cine from '../../../components/Cine.astro';
 import Still from '../../../components/Still.astro';
 export const getStaticPaths = langs;
 const te = Astro.params.lang === 'te';
@@ -21,7 +20,6 @@ const cars = [
 ---
 <Base page="festivals/brahmotsavam" te={te} title={L('Brahmotsavam and Rathotsavam | Chennakesava Swamy Temple', 'బ్రహ్మోత్సవాలు, రథోత్సవం | చెన్నకేశవ స్వామి ఆలయం')}
   description={L('When Brahmotsavam and the chariot festival happen at Markapuram, and what each day looks like.', 'మార్కాపురం బ్రహ్మోత్సవాలు, రథోత్సవం: ఎప్పుడు, ఏ రోజు ఏం జరుగుతుంది.')}>
-  <Cine now="procession" />
   <section class="win silk procession" data-scene="procession"><Still name="procession" first alt={L('The temple tower at night, covered in strings of lights', 'రాత్రి దీపాల వరుసలతో వెలిగే గోపురం')} /><div class="w">
     <div class="hello"><h1>{L('Brahmotsavam', 'బ్రహ్మోత్సవాలు')}</h1>
       <div class="fact"><Next te={te} /></div></div>
@@ -29,12 +27,10 @@ const cars = [
       <p>{L('These dates are past. The order is much the same each year, but the dates change.', 'ఈ తేదీలు గడిచిపోయాయి. క్రమం దాదాపు ప్రతి ఏడాది ఒకేలా ఉంటుంది, తేదీలు మారతాయి.')}</p></div>
     <ol class="days">{last.days.map((x) => <li class={x.main ? 'card main' : 'card'}><Flower /><b class="big">{longDate(x.date, te, { day: 'numeric', month: 'long' })}</b><p>{L(x.en, x.te)}</p>{x.main && <span class="tag">{L('Main day', 'ముఖ్యమైన రోజు')}</span>}</li>)}</ol>
     <p class="sm">{L('Source', 'మూలం')}: <a href={ETV}>{L('ETV Bharat, April 2026', 'ఈటీవీ భారత్, ఏప్రిల్ 2026')}</a>. {L('The temple behind the words is a computer model.', 'వెనుక కనిపించే ఆలయం కంప్యూటర్ నమూనా.')}</p>
-  </div></section>
-  <div class="edge"></div>
-  <section class="stone"><div class="w"><h2>{L('Five chariots before the silver one', 'వెండి రథం కంటే ముందు ఐదు రథాలు')}</h2>
+    <section class="card night"><h2>{L('Five chariots before the silver one', 'వెండి రథం కంటే ముందు ఐదు రథాలు')}</h2>
     <ol class="cars">{cars.map(([a, b]) => <li><b class="big">{a}</b><p>{b}</p></li>)}</ol>
-    <p class="sm">{L('As told by', 'మూలం:')} <a href={JYOTHY}>{L('Andhra Jyothy, 2023', 'ఆంధ్రజ్యోతి, 2023')}</a>. {L('The silver chariot is for', 'వెండి రథం')} <a href={link('festivals', te)}>{L('Ratha Saptami', 'రథసప్తమి')}</a>{L('.', ' కోసం.')}</p></div></section>
-  <section class="pale"><div class="w grid sec"><h2>{L('Coming for the chariot', 'రథోత్సవానికి వస్తున్నారా')}</h2>
-    <div class="stack"><p class="lead">{L('Over a lakh people have come in past years. Expect full streets and a slow walk from the bus stand.', 'గతంలో లక్షకు పైగా భక్తులు వచ్చారు. వీధులు కిక్కిరిసి ఉంటాయి. బస్టాండ్ నుంచి నెమ్మదిగా నడవాల్సి ఉంటుంది.')}</p>
-    <p><a class="btn" href={link('visit', te)}>{L('Plan your visit', 'సందర్శన వివరాలు')}</a> <a class="go" style="margin-left:16px" href={link('festivals', te)}>{L('All festivals', 'అన్ని పండుగలు')}</a></p></div></div></section>
+    <p class="sm">{L('As told by', 'మూలం:')} <a href={JYOTHY}>{L('Andhra Jyothy, 2023', 'ఆంధ్రజ్యోతి, 2023')}</a>. {L('The silver chariot is for', 'వెండి రథం')} <a href={link('festivals', te)}>{L('Ratha Saptami', 'రథసప్తమి')}</a>{L('.', ' కోసం.')}</p></section>
+    <section class="card stack"><h2>{L('Coming for the chariot', 'రథోత్సవానికి వస్తున్నారా')}</h2><p class="lead">{L('Over a lakh people have come in past years. Expect full streets and a slow walk from the bus stand.', 'గతంలో లక్షకు పైగా భక్తులు వచ్చారు. వీధులు కిక్కిరిసి ఉంటాయి. బస్టాండ్ నుంచి నెమ్మదిగా నడవాల్సి ఉంటుంది.')}</p>
+    <p><a class="btn" href={link('visit', te)}>{L('Plan your visit', 'సందర్శన వివరాలు')}</a> <a class="go" style="margin-left:16px" href={link('festivals', te)}>{L('All festivals', 'అన్ని పండుగలు')}</a></p></section>
+  </div></section>
 </Base>
