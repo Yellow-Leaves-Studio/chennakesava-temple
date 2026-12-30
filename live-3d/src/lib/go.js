@@ -3,7 +3,7 @@
 import { stage, ease } from './stage.js';
 const root = document.documentElement, wait = (ms) => new Promise((r) => setTimeout(r, ms)), LEAVE = 220, GLIDE = 1700, READ = 620;
 let start, off, trip = 0; const kept = new Map();
-const page = (href) => { const u = new URL(href, location.href), base = document.getElementById('cine')?.dataset.base; return u.origin === location.origin && base && (u.pathname === base || u.pathname.startsWith(base + '/')) && !/\.\w+$/.test(u.pathname) ? u : null; };
+const page = (href) => { const u = new URL(href, location.href), base = document.getElementById('cine')?.dataset.base; return u.origin === location.origin && base !== undefined && (u.pathname === base || u.pathname.startsWith(base + '/')) && !/\.\w+$/.test(u.pathname) ? u : null; };
 const fetched = (u) => { const k = u.pathname; if (!kept.has(k)) kept.set(k, fetch(k).then(async (r) => { if (!r.ok || !/html/.test(r.headers.get('content-type'))) throw new Error(r.status); const d = new DOMParser().parseFromString(await r.text(), 'text/html'); if (!d.getElementById('main') || !d.getElementById('cine')) throw new Error('not a page of this site'); d.querySelectorAll('noscript').forEach((e) => e.remove()); return d; }).catch((e) => { kept.delete(k); throw e; })); return kept.get(k); };
 const keep = () => history.replaceState({ ...history.state, y: scrollY }, '');
 
