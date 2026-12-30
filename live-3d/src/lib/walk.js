@@ -21,7 +21,7 @@ function open(lift) {
     const n = Math.floor(shown * 100); box.style.setProperty('--open', `${(shown * 108).toFixed(1)}%`); if (n !== said) { said = n; num.textContent = n; bar.setAttribute('aria-valuenow', n); }
     if (enter.hidden && now - began > 6000) enter.hidden = false;
     if (goal() !== heard) { heard = goal(); at = now; } if (now - at > 20000) return leave();      // nothing has arrived for 20 seconds: let people in
-    if (full && shown >= 1 && now - began > least) return leave(); document.hidden ? setTimeout(tick, 200) : requestAnimationFrame(tick);
+    if (full && shown >= 1 && now - began > least) return leave(); let ran = false; const next = () => { if (!ran) { ran = true; tick(); } }; requestAnimationFrame(next); setTimeout(next, 250);      // a tab that gets no frames still finishes
   })();
   enter.addEventListener('click', leave);
   return { got: (n, b) => { have[n] = Math.max(have[n] || 0, b); }, step: (q) => { made = Math.max(made, q); }, done: () => { full = true; } };
@@ -29,7 +29,7 @@ function open(lift) {
 
 async function run() {
   const $ = (q) => walk.querySelector(q), film = $('.film'), chapters = [...walk.querySelectorAll('.ch')], rail = $('.rail'), num = $('.num'), come = document.getElementById('visit'), sky = $('.sky'), mandala = $('.mandala'), word = $('.word'), veil = $('.veil'), shade = $('.shade'), poster = $('.poster');
-  const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; let live = null, whole = false, dead = false, fell = 0, vw, vh, tall, marks, end, cur, dirty = true, visible = true, top = 0;
+  const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; let live = null, whole = false, dead = false, fell = 0, speed = 0, vw, vh, tall, marks, end, cur, dirty = true, visible = true, top = 0;
 
   // sharpness: start modestly, go one step up only while the screen's own pace is kept, and never retry a step that failed
   const most = Math.min(devicePixelRatio || 1, phone ? 1.5 : 2), STEPS = [1, 1.25, 1.5, 1.75, 2].filter((q) => q < most).concat(most); let step = STEPS.findIndex((q) => q >= Math.min(most, phone ? 1 : 1.5)), roof = STEPS.length - 1, times = [], pace = 1e9, skip = 20;
@@ -40,9 +40,13 @@ async function run() {
     if (p > Math.max(pace * 1.15, 9) && step) { fell = p; roof = --step; skip = 30; fit(); } else if (step < roof) { step++; skip = 30; fit(); }
   }
   const fit = () => { live?.size(vw, vh, STEPS[step], tall); dirty = true; };
+  const reach = (s) => { const i = Math.min(5, Math.floor(s)); return top + marks[i] + (marks[i + 1] - marks[i]) * (s - i) / (i === 5 ? .5 : 1); };
+  let spot = null, floor = 0;
   function measure() {
+    const was = spot, old = floor;
     top = walk.offsetTop; const w = walk.clientWidth, h = $('.stage').clientHeight; if (w !== vw || h !== vh) { vw = w; vh = h; tall = vw / vh <= .8; fit(); }
-    marks = chapters.map((c, i) => (i ? c.offsetTop + innerHeight * .6 : 0)); marks.push(chapters.at(-1).offsetTop + chapters.at(-1).offsetHeight - innerHeight); end = walk.offsetTop + walk.offsetHeight - 60; dirty = true;
+    marks = chapters.map((c, i) => (i ? c.offsetTop + innerHeight * .6 : 0)); marks.push(chapters.at(-1).offsetTop + chapters.at(-1).offsetHeight - innerHeight); end = walk.offsetTop + walk.offsetHeight - 60; dirty = true; floor = chapters.at(-1).offsetTop;
+    if (was && old && Math.abs(floor - old) > 2 && !dead) { scrollTo({ top: was.past > 0 ? end + was.past : reach(was.s), behavior: 'instant' }); cur = Math.min(was.s, 5.5 - 1e-4); speed = 0; }      // the window changed shape: stay at the same place in the story
   }
   const place = () => { const y = scrollY - top; for (let i = 1; i < marks.length; i++) if (y < marks[i]) return i - 1 + ((y - marks[i - 1]) / (marks[i] - marks[i - 1])) * (i === marks.length - 1 ? .5 : 1); return 5.5; };
   const keyed = (rows, s, f) => { let i = 0; while (i < rows.length - 2 && rows[i + 1][0] <= s) i++; const a = rows[i], b = rows[i + 1]; return f(a, b, clamp((s - a[0]) / (b[0] - a[0]))); };
@@ -63,17 +67,19 @@ async function run() {
     mandala.style.transform = `translate(${tall ? 0 : m[0]}vw,${m[1]}vh) rotate(${(s * 42).toFixed(2)}deg) scale(${m[2]})`; mandala.style.visibility = p === 'cut' ? '' : 'hidden';
     word.style.opacity = clamp(1 - s * 3.2); word.style.transform = `translateY(${-s * vh * .4}px)`;
     const g = ['#b81249', '#f8bd12', '#8a0d3a', '#1c0a10', '#14060c', '#14060c'][clamp(Math.round(s), 0, 5)], on = clamp(1.5 - Math.abs(s - Math.round(s)) * 4) * (Math.round(s) > 0);
-    put('shade', tall ? `linear-gradient(transparent 40%,${g} 76%)` : p === 'cut' ? 'none' : p === 'day' ? 'linear-gradient(transparent 38%,#1c0a10e0 96%)' : `linear-gradient(90deg,${g}e6,${g}8c 32%,transparent 62%)`, (v) => (shade.style.background = v)); shade.style.opacity = on;
+    put('shade', tall ? `linear-gradient(transparent 40%,${g} 76%)` : p === 'cut' ? (vw / vh < 1.6 || vh <= 520 ? `linear-gradient(90deg,${g}f2,${g}b3 36%,transparent 62%)` : 'none') : p === 'day' && !(vh <= 520 && vw <= 960) ? 'linear-gradient(transparent 38%,#1c0a10e0 96%)' : `linear-gradient(90deg,${g}e6,${g}8c 32%,transparent 62%)`, (v) => (shade.style.background = v)); shade.style.opacity = on;
     const v = [2.42, 3.42, 4.42].map((q) => (s - q) / .13).find((q) => Math.abs(q) < 1); veil.style.translate = v === undefined ? '0 130%' : `0 ${-v * 118}%`;
     chapters.forEach((e, j) => { const o = j ? clamp(1.7 - Math.abs(s - j) * 5) : clamp(1 - s * 4), h = e.querySelector('.hold'); if (j === 5 && s > 5) { return; } h.style.opacity = o; h.style.pointerEvents = o > .3 ? '' : 'none'; });
-    put('num', clamp(Math.round(1 + (s - .8) / .5 * 8), 1, 9), (v) => (num.textContent = v));
+    put('num', clamp(Math.round(1 + (s - .55) / .4 * 8), 1, 9), (v) => (num.textContent = v));
     const past = scrollY > end, near = past ? 6 : clamp(Math.round(s), 0, 5);
-    put('head', `${past || (s > .68 && s < 1.72) || (s > 2.42 && s < 3.42)}${past}${near}`, () => {
-      body.classList.toggle('ink', past || (s > .68 && s < 1.72) || (s > 2.42 && s < 3.42)); body.classList.toggle('past', past); rail.hidden = past;
+    put('head', `${past || (s > .68 && s < 1.72) || (s > 2.42 && s < 3.42 && !(vh <= 520 && vw <= 960))}${past}${near}`, () => {
+      body.classList.toggle('ink', past || (s > .68 && s < 1.72) || (s > 2.42 && s < 3.42 && !(vh <= 520 && vw <= 960))); body.classList.toggle('past', past); rail.hidden = past;
       [...rail.children].forEach((e, j) => (j === near ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current')));
     });
   }
-  measure(); cur = Math.min(place(), 5.5 - 1e-4); addEventListener('resize', measure); document.fonts?.ready.then(measure);
+  measure(); 
+  const toHash = () => { const i = chapters.findIndex((c) => c.id && `#${c.id}` === location.hash); if (i > 0 && !dead) scrollTo({ top: reach(i), behavior: 'instant' }); }; toHash(); if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(toHash)); addEventListener('hashchange', toHash);      // an address that names a chapter opens where its words show
+  cur = Math.min(place(), 5.5 - 1e-4); addEventListener('resize', measure); document.fonts?.ready.then(measure);
   new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: '200px' }).observe(walk);
   walk.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); const i = chapters.findIndex((c) => `#${c.id}` === a.getAttribute('href')); scrollTo({ top: walk.offsetTop + (i < 0 ? come.offsetTop : dead ? chapters[i].offsetTop : marks[i]), behavior: calmNow() ? 'auto' : 'smooth' }); if (i < 0) { come.tabIndex = -1; come.focus({ preventScroll: true }); } });
   // keyboard: when focus lands on a link inside a hidden chapter, bring that chapter up
@@ -85,9 +91,9 @@ async function run() {
     if (!past && at) scrollTo({ top: walk.offsetTop + chapters[at].offsetTop, behavior: 'instant' }); opening.done();
   }
   const opening = open(() => { if (cur < .6 && live) { live.back(.2); draw(cur); start = performance.now(); } });
-  let prev = 0, speed = 0, busy = false;
+  let prev = 0, busy = false;
   function loop(now = 0) {
-    const dt = now - prev; prev = now; if (dead) return;
+    const dt = now - prev; prev = now; if (dead) return; spot = { s: place(), past: scrollY - end };
     if (visible) {
       const to = Math.min(place(), 5.5 - 1e-4), moved = drifting(now) || to !== cur || dirty || scrollY > end !== (before.past ?? false);
       if (to !== cur) {                                                       // a soft spring: the speed itself changes smoothly, so wheel clicks and slow scrolling both come out as one glide

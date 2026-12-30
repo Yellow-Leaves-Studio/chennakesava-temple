@@ -61,7 +61,7 @@ export async function makeLive(canvas, base, { phone, lost, got, step = () => {}
 
   let last = 0, W = 1, H = 1, tall = false, mode = '', fx = .5, far = 0, wide = 0, wait = false;
   function aim(s, c = eye) {
-    const m = part(s), g = SEG[m], [e, a, fov, sh] = cam(g.K, Math.min(s, g.to - 1e-6), tall), asp = tall ? 900 / 1900 : 16 / 9, cover = m === 'cut' && !tall ? 1 : Math.max(1, W / H / asp), pw = H * asp * cover, t = (s - g.from) / (g.to - g.from);
+    const m = part(s), g = SEG[m], [e, a, fov, sh] = cam(g.K, Math.min(s, g.to - 1e-6), tall), asp = tall ? 900 / 1900 : 16 / 9, cover = !tall ? 1 : Math.max(1, W / H / asp), pw = H * asp * cover, t = (s - g.from) / (g.to - g.from);
     fx = tall ? .5 : m === 'cut' ? focus(s) : FOCUS[m][0] + (FOCUS[m][1] - FOCUS[m][0]) * t;
     if (far && c === eye && m === 'cut') e.forEach((q, i) => (e[i] = q + (q - a[i]) * far * (i === 1 ? .5 : 1)));      // the opening: the camera starts further back
     c.position.set(...e); c.up.set(0, 1, 0); c.updateMatrix(); c.matrixWorld.copy(c.matrix); c.lookAt(...a); c.updateMatrix(); c.matrixWorld.copy(c.matrix); c.matrixWorldInverse.copy(c.matrixWorld).invert();
