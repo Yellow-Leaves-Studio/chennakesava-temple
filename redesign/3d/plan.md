@@ -27,8 +27,7 @@ You asked for real-looking light and materials. A browser cannot draw that live,
 
 The camera path is in `blender/shots.mjs`. Light, stone and paint are in `blender/real.py`.
 
-What changed from the mockup: visitors can no longer drag to look around, because the pictures are fixed.
-`index.html`, `scene.js` and `temple.bin.gz` in this folder are the old mockup. The site does not use them.
+**Now:** the published site is `live-3d/`, which draws this model live; see `live-3d/PLAN.md`. The steps above are for the picture version. `live-3d` still needs `temple.blend`, `real.py` and `chariot.py` from here to rebuild its model.
 
 The silver chariot is in `blender/chariot.py`, its turning pictures in `blender/car.py`, and the single pictures for Visit and Brahmotsavam in `blender/pages.mjs`.
 It belongs to Ratha Saptami. The April Rathotsavam uses a different, wooden chariot, so the Brahmotsavam page does not show the silver one.

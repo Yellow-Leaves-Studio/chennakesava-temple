@@ -172,8 +172,8 @@ Agreed on 30 December 2026:
 
 1. **Pages:** Home plus Visit, Festivals, History and About.
 2. **Language:** Telugu and English for Home, Visit and Festivals first. History in Telugu later.
-3. **Home layout:** number 8 in `wireframes.html`, photo and story first: a thin strip of answers on top (hours, next festival, directions), then a large photo beside the temple's name and Marika's story, then three smaller photos.
-4. **Look:** Festival silk (number 3 in `looks.html`). Turmeric yellow, kumkum maroon and magenta, with a temple-saree border. Inner pages keep the bright header and border but use white behind long text.
+3. **Home layout:** number 8 in the wireframes (removed since; see git history), photo and story first: a thin strip of answers on top (hours, next festival, directions), then a large photo beside the temple's name and Marika's story, then three smaller photos.
+4. **Look:** Festival silk (number 3 in the looks page (removed since; see git history)). Turmeric yellow, kumkum maroon and magenta, with a temple-saree border. Inner pages keep the bright header and border but use white behind long text.
 
 Still open:
 
