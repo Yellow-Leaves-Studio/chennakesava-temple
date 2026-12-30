@@ -14,7 +14,8 @@ function open(lift) {
   const all = JSON.parse(box.dataset.sizes), have = {}, bar = box.querySelector('[role=progressbar]'), num = box.querySelector('.pc'), enter = box.querySelector('.enter'), began = performance.now(), least = window.lampFirst ? 1800 : 0; let made = 0, shown = 0, full = false, gone = false, prev = began, said = -1, heard = 0, at = began;
   const rest = [...document.querySelectorAll('body > .skip, .site > header, .site > footer, #main > *, #walk > *')].filter((e) => e !== box && !e.contains(box)); rest.forEach((e) => (e.inert = true));
   const goal = () => { if (full) return 1; const names = Object.keys(have), lite = names.some((n) => n.endsWith('-phone')) ? '-phone' : '', want = ['temple' + lite, 'chariot' + lite, 'town'], sum = want.reduce((q, n) => q + all[n], 0); return .02 + .78 * want.reduce((q, n) => q + Math.min(all[n], have[n] || 0), 0) / sum + .19 * made; };
-  function leave() { if (gone) return; gone = true; removeEventListener('pageshow', back); rest.forEach((e) => (e.inert = false)); root.classList.add('ready', 'entering'); measureLater(); lift(); setTimeout(() => root.classList.remove('opening', 'ready'), 950); setTimeout(() => root.classList.remove('entering'), 3000); }
+  function leave() { if (gone) return; gone = true; removeEventListener('pageshow', back); rest.forEach((e) => (e.inert = false)); document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); document.body.addEventListener('blur', () => document.body.removeAttribute('tabindex'), { once: true }); root.classList.add('ready', 'entering');      // keyboard and screen readers begin at the top of the page
+    measureLater(); lift(); setTimeout(() => root.classList.remove('opening', 'ready'), 950); setTimeout(() => root.classList.remove('entering'), 3000); }
   const measureLater = () => requestAnimationFrame(() => dispatchEvent(new Event('resize'))), back = (e) => { if (e.persisted) leave(); }; addEventListener('pageshow', back);
   (function tick() {
     if (gone) return; const now = performance.now(), h = Math.min(100, now - prev) / 1000; prev = now; shown = Math.min(goal(), shown + Math.max(.12, (goal() - shown) * 5) * h * (full ? 2.5 : 1)); if (full && document.hidden) shown = 1;
@@ -42,10 +43,13 @@ async function run() {
   const fit = () => { live?.size(vw, vh, STEPS[step], tall); dirty = true; };
   const reach = (s) => { const i = Math.min(5, Math.floor(s)); return top + marks[i] + (marks[i + 1] - marks[i]) * (s - i) / (i === 5 ? .5 : 1); };
   let spot = null, floor = 0;
+  // words taller than the space under the header would never be seen whole: strong zoom, very short windows. Those get the plain page
+  let started = false; const cramped = () => started && !dead && chapters.slice(1).some((c) => c.querySelector('.txt').offsetHeight + document.querySelector('header').offsetHeight + 16 > innerHeight);
   function measure() {
     const was = spot, old = floor;
     top = walk.offsetTop; const w = walk.clientWidth, h = $('.stage').clientHeight; if (w !== vw || h !== vh) { vw = w; vh = h; tall = vw / vh <= .8; fit(); }
     marks = chapters.map((c, i) => (i ? c.offsetTop + innerHeight * .6 : 0)); marks.push(chapters.at(-1).offsetTop + chapters.at(-1).offsetHeight - innerHeight); end = walk.offsetTop + walk.offsetHeight - 60; dirty = true; floor = chapters.at(-1).offsetTop;
+    if (cramped()) { fallBack(); return; }
     if (was && old && Math.abs(floor - old) > 2 && !dead) { scrollTo({ top: was.past > 0 ? end + was.past : reach(was.s), behavior: 'instant' }); cur = Math.min(was.s, 5.5 - 1e-4); speed = 0; }      // the window changed shape: stay at the same place in the story
   }
   const place = () => { const y = scrollY - top; for (let i = 1; i < marks.length; i++) if (y < marks[i]) return i - 1 + ((y - marks[i - 1]) / (marks[i] - marks[i - 1])) * (i === marks.length - 1 ? .5 : 1); return 5.5; };
@@ -72,8 +76,8 @@ async function run() {
     chapters.forEach((e, j) => { const o = j ? clamp(1.7 - Math.abs(s - j) * 5) : clamp(1 - s * 4), h = e.querySelector('.hold'); if (j === 5 && s > 5) { return; } h.style.opacity = o; h.style.pointerEvents = o > .3 ? '' : 'none'; });
     put('num', clamp(Math.round(1 + (s - .55) / .4 * 8), 1, 9), (v) => (num.textContent = v));
     const past = scrollY > end, near = past ? 6 : clamp(Math.round(s), 0, 5);
-    put('head', `${past || (s > .68 && s < 1.72) || (s > 2.42 && s < 3.42 && !(vh <= 520 && vw <= 960))}${past}${near}`, () => {
-      body.classList.toggle('ink', past || (s > .68 && s < 1.72) || (s > 2.42 && s < 3.42 && !(vh <= 520 && vw <= 960))); body.classList.toggle('past', past); rail.hidden = past;
+    put('head', `${past || (s > .68 && s < 1.72) || (s > 2.51 && s < 3.405 && !(vh <= 520 && vw <= 960))}${past}${near}`, () => {
+      body.classList.toggle('ink', past || (s > .68 && s < 1.72) || (s > 2.51 && s < 3.405 && !(vh <= 520 && vw <= 960))); body.classList.toggle('past', past); rail.hidden = past;
       [...rail.children].forEach((e, j) => (j === near ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current')));
     });
   }
@@ -81,9 +85,9 @@ async function run() {
   const toHash = () => { const i = chapters.findIndex((c) => c.id && `#${c.id}` === location.hash); if (i > 0 && !dead) scrollTo({ top: reach(i), behavior: 'instant' }); }; toHash(); if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(toHash)); addEventListener('hashchange', toHash);      // an address that names a chapter opens where its words show
   cur = Math.min(place(), 5.5 - 1e-4); addEventListener('resize', measure); document.fonts?.ready.then(measure);
   new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: '200px' }).observe(walk);
-  walk.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); const i = chapters.findIndex((c) => `#${c.id}` === a.getAttribute('href')); scrollTo({ top: walk.offsetTop + (i < 0 ? come.offsetTop : dead ? chapters[i].offsetTop : marks[i]), behavior: calmNow() ? 'auto' : 'smooth' }); if (i < 0) { come.tabIndex = -1; come.focus({ preventScroll: true }); } });
+  walk.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); const i = chapters.findIndex((c) => `#${c.id}` === a.getAttribute('href')); scrollTo({ top: walk.offsetTop + (i < 0 ? come.offsetTop : dead ? chapters[i].offsetTop : marks[i]), behavior: calmNow() ? 'auto' : 'smooth' }); const to = i < 0 ? come : chapters[i]; to.tabIndex = -1; to.focus({ preventScroll: true }); });
   // keyboard: when focus lands on a link inside a hidden chapter, bring that chapter up
-  walk.addEventListener('focusin', (e) => { if (dead) return; const i = chapters.indexOf(e.target.closest('.ch')); if (i > 0 && Math.abs(place() - i) > .25) scrollTo({ top: walk.offsetTop + marks[i], behavior: 'auto' }); });
+  walk.addEventListener('focusin', (e) => { if (dead || !e.target.matches(':focus-visible')) return; const i = chapters.indexOf(e.target.parentElement.closest('.ch')); if (i >= 0 && Math.abs(place() - i) > .1) scrollTo({ top: walk.offsetTop + marks[i], behavior: 'auto' }); });
   // the 3D stopped or never came: back to the plain page, every chapter with its own picture and its words showing, at the same place in the story
   function fallBack() {
     if (dead) return; const at = clamp(Math.round(place()), 0, 5), past = scrollY > end; dead = true; live = null; start = 0; root.classList.remove('live'); body.classList.remove('ink', 'past'); rail.hidden = false;
@@ -91,6 +95,7 @@ async function run() {
     if (!past && at) scrollTo({ top: walk.offsetTop + chapters[at].offsetTop, behavior: 'instant' }); opening.done();
   }
   const opening = open(() => { if (cur < .6 && live) { live.back(.2); draw(cur); start = performance.now(); } });
+  started = true; if (cramped()) fallBack(); matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => { if (e.matches) fallBack(); });
   let prev = 0, busy = false;
   function loop(now = 0) {
     const dt = now - prev; prev = now; if (dead) return; spot = { s: place(), past: scrollY - end };
@@ -107,6 +112,7 @@ async function run() {
   }
   loop();
   // the loading screen is up; fetch three.js and the models side by side
+  if (dead) return;
   try {
     const { makeLive } = await import('./live.js'), l = await makeLive(film, walk.dataset.base, { phone, got: opening.got, step: opening.step, lost: fallBack }); if (import.meta.env.DEV || location.hash === '#probe') window.temple = l;
     if (dead) return; l.size(vw, vh, STEPS[step], tall); live = l; dirty = true; await l.rest(); if (dead) return; whole = true; dirty = true; root.dataset.live = 'ready'; draw(cur); await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 300); }); opening.done();

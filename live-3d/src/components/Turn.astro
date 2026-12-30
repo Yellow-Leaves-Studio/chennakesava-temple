@@ -5,6 +5,6 @@ import car from '../assets/chariot.webp';
 import { base } from '../lib/site.js';
 const { alt, te } = Astro.props;
 ---
-<div class="turn" data-turn={base}><Image src={car} alt={alt} widths={[420, 720, 1040]} sizes="(max-width: 860px) 88vw, 560px" quality={80} /><canvas aria-hidden="true"></canvas>
+<div class="turn" data-turn={base}><Image src={car} alt={alt} widths={[420, 720, 1040]} sizes="(max-width: 860px) 88vw, 560px" quality={80} /><canvas role="img" aria-label={alt}></canvas>
   <div class="spin"><button type="button" value="-45" aria-label={te ? 'రథాన్ని ఎడమకు తిప్పండి' : 'Turn the chariot left'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" /></svg></button><span>{te ? 'లాగి తిప్పండి' : 'Drag to turn'}</span><button type="button" value="45" aria-label={te ? 'రథాన్ని కుడికి తిప్పండి' : 'Turn the chariot right'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l7 7-7 7" /></svg></button></div></div>
 <script>import '../lib/turn.js';</script>

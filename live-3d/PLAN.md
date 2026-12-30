@@ -1,6 +1,6 @@
 # Live 3D walk: approach
 
-A copy of the site in which only the Home walk differs: three.js draws the Blender model live. `site/` (the picture version) is not touched. We compare the two before choosing.
+The chosen version of the site, and the one `deploy.yml` publishes. three.js draws the Blender model live on Home and the silver chariot on Festivals. `site/` (the picture version) is kept as a backup.
 
 ## What the research says, and what we do
 
@@ -17,19 +17,20 @@ A copy of the site in which only the Home walk differs: three.js draws the Blend
 | Cap pixel ratio; step up only while the device keeps pace, and never retry a step that failed [5] | Start at 1, step up to 2 at most (1.5 on phones), measured against the screen's own pace |
 | Draw only when the camera moves [6] | No drawing while the page is still |
 | Built-in smoothing of edges is cheaper than an after-effect [6] | Built-in antialiasing, no after-effects; tone mapping sits in the material |
-| Show the page first, then fetch 3D [2] | Still picture and words first; three.js and the model load after the first paint |
+| Show the page first, then fetch 3D [2] | Changed by choice: Home opens behind a loading screen with real progress, until everything is ready. It links to the hours, offers a way in after 6 seconds, and leaves by itself after 20 seconds without progress |
 
 ## Limits to meet
 
 - Under 100 draw calls; model download under 8 MB on desktop and 4 MB on phones
 - No frame over 20 ms while scrolling on this Mac; no freeze when a scene changes
-- Stills instead of 3D when there is no WebGL 2, with reduced motion or with data saving
+- Stills instead of 3D when there is no WebGL 2, with reduced motion or data saving, when the graphics fail part way, or when the window is too short for the words (such as 400% zoom)
 
 ## Measured on this Mac (30 December 2026, nothing else running)
 
 | | Desktop | Phone size |
 | --- | --- | --- |
-| Whole walk, frame time | 6.9 ms usual, 8.8 ms worst | 6.9 ms usual, 8.8 ms worst |
+| Whole walk, frame time | 6.9 ms usual, 7.9 ms worst | 6.9 ms usual, 7.9 ms worst |
+| Festivals chariot, frame time | 7.9 ms worst | not measured |
 | Draw calls, most in any scene | 50 | under 50 |
 | Triangles drawn, most in any scene | 788,000 | 365,000 |
 | Model files | 7.5 MB | 3.7 MB |

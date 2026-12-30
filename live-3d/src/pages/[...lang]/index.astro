@@ -46,7 +46,7 @@ const chapters = [L('Start', 'మొదలు'), L('Nine storeys', 'తొమ్
       <div class="wait"><p id="lamp">{L('Lighting the lamp', 'దీపం వెలిగిస్తున్నాం')} <span aria-hidden="true"><b class="pc">0</b>%</span></p><div role="progressbar" aria-labelledby="lamp" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
         <p class="out"><a href={link('visit', te)}>{L('Just need the hours?', 'సమయాలు మాత్రమే కావాలా?')}</a><button type="button" class="enter" hidden>{L('Enter without waiting', 'వేచి ఉండకుండా లోపలికి')}</button></p></div>
     </div>
-    <section class="ch c0" id="start"><div class="hold">
+    <section class="ch c0" id="start"><p class="said">{L('The nine-storey ivory temple tower and its striped outer wall', 'తొమ్మిది అంతస్తుల ఆలయ గోపురం, చారల ప్రహరీ గోడ')}</p><div class="hold">
       <div class="who"><h1>{L('Sri Lakshmi Chennakesava Swamy Temple', 'శ్రీ లక్ష్మీ చెన్నకేశవ స్వామి దేవస్థానం')}</h1><p>{L('Markapuram, Andhra Pradesh', 'మార్కాపురం, ఆంధ్రప్రదేశ్')}</p></div>
       <p class="hint"><span class="scroll">{L('Scroll to climb the tower', 'గోపురం ఎక్కడానికి కిందికి జరపండి')}</span><a class="btn" href="#visit">{L('Hours and directions', 'సమయాలు, దారి')}</a></p>
     </div></section>
@@ -58,6 +58,7 @@ const chapters = [L('Start', 'మొదలు'), L('Nine storeys', 'తొమ్
       ['chariot', <Fragment><h2>{L('When the chariots come out', 'రథాలు బయటకు వచ్చే రోజులు')}</h2><div class="when"><h3>{L('Ratha Saptami, the silver chariot', 'రథసప్తమి, వెండి రథం')}</h3><p data-until={ratha} hidden={past}>{longDate(ratha, te)}{L(', by the calendar.', ' (పంచాంగం ప్రకారం).')}</p><p data-after={ratha} hidden={!past}>{L('Usually January or February.', 'సాధారణంగా జనవరి లేదా ఫిబ్రవరి.')}</p></div><Next te={te} small /><p><a class="go" href={link('festivals', te)}>{L('See the festivals', 'పండుగలు చూడండి')}</a></p></Fragment>, L('The silver chariot in front of the lit tower at night', 'రాత్రి దీపాల గోపురం ముందు వెండి రథం')],
     ].map(([id, body, alt], i) => <section class={`ch c${i + 1}`} id={id}>
       <picture class="still"><source media="(max-aspect-ratio: 4/5)" srcset={still(i + 1, 'tall')} width="720" height="1520" /><img src={still(i + 1, 'wide')} width="1600" height="900" loading="lazy" alt={alt} /></picture>
+      <p class="said">{alt}</p>
       <div class="hold"><div class="txt">{body}</div></div>
     </section>)}
     <nav class="rail" aria-label={L('Parts of this page', 'ఈ పేజీలోని భాగాలు')}>{['start', 'tower', 'top', 'gate', 'sunlight', 'chariot', 'visit'].map((id, i) => <a href={`#${id}`} title={chapters[i]} aria-label={chapters[i]}><i></i></a>)}</nav>

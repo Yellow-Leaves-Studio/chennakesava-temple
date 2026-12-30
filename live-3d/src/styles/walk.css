@@ -105,3 +105,7 @@
   .c3 .still::after,.c4 .still::after,.c5 .still::after{background:linear-gradient(90deg,#14060ce0,transparent 66%)}
   .wait{padding-block:20px 10px;gap:4px}
 }
+/* what each moving scene shows, for screen readers */
+.said{display:none}.live .said{display:block;position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ch:focus,.come:focus,body:focus{outline:none}
+@media (forced-colors:active){.rail{border:1px solid CanvasText;background:Canvas}.rail i{forced-color-adjust:none;background:CanvasText;opacity:1}.rail a[aria-current] i{background:Highlight}.wait [role=progressbar]{border:1px solid CanvasText;height:8px}.wait [role=progressbar] i{forced-color-adjust:none;background:Highlight}}

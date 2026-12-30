@@ -243,3 +243,5 @@ h1,h2,h3,.big,.lead{overflow-wrap:break-word}.id{display:inline-flex;align-items
 @media (min-width:861px) and (max-width:1180px){.cars{grid-template-columns:1fr;border-top:0;border-left:4px solid var(--gold);gap:var(--s6);margin-left:10px;padding-left:var(--s5)}.cars li{padding:0}.cars li::before{top:4px;left:-36px}.day:lang(te) .end{top:calc(100% + 30px)}.day:lang(te){margin-bottom:54px}}
 @media (max-width:860px){.gate{right:auto}header nav{flex-wrap:wrap}}
 @media (max-width:359px){:root{--t6:39px;--home:39px}}
+@media (forced-colors:active){header nav a[aria-current]{border-bottom:3px solid Highlight}.pick button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}.st{line-height:1.5}.lab{position:relative;z-index:1}}
+@media (max-width:860px){:is(.stack,.words):has(>table){overflow-x:auto;margin-inline:-6px;padding-inline:6px}}
