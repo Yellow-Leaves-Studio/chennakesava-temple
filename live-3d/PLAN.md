@@ -70,3 +70,6 @@ Measured at 1440 x 810 on an M4 Mac: six page changes at a steady 60 frames a se
 
 ## History drawings
 `src/components/Art.astro` holds every drawing on the History page: three scenes, the tower, three inscription pictures and the five menu icons. They are decoration and hidden from screen readers; the words say everything. No deity is drawn: the shrine is empty with a lamp. The two date bars are to scale.
+
+## First screen on phones
+On a real phone the picture is as tall as the screen without the browser's bars, but the words sit above the visible bar. `walk.js` measures the room between the title and the words, and `live.js` (`between`) fits the whole tower into it, so only a thin fade is needed. Test at 402x682 with the picture 74px taller than the window.

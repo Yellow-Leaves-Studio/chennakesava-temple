@@ -40,7 +40,9 @@ async function run(walk, signal) {
   let started = false; const cramped = () => started && !dead && chapters.slice(1).some((c) => c.querySelector('.txt').offsetHeight + document.querySelector('header').offsetHeight + 16 > innerHeight);
   function measure() {
     const was = spot, old = floor;
-    top = walk.offsetTop; const w = walk.clientWidth, h = $('.stage').clientHeight; if (w !== vw || h !== vh) { vw = w; vh = h; tall = vw / vh <= .8; fit(); }
+    top = walk.offsetTop; const w = walk.clientWidth, h = $('.stage').clientHeight; if (w !== vw || h !== vh) { vw = w; vh = h; tall = vw / vh <= .8; }
+    if (tall) { const hold = chapters[0].querySelector('.hold'), words = Math.round(hold.querySelector('.who').getBoundingClientRect().top - hold.getBoundingClientRect().top), title = word.offsetTop + word.offsetHeight * .92; hold.style.setProperty('--words', `${words}px`); stage.room = [title / vh, (words - 12) / vh]; }      // on a phone the picture is taller than the part above the browser's bar, so measure where the words really are
+    fit();
     marks = chapters.map((c, i) => (i ? c.offsetTop + innerHeight * .6 : 0)); marks.push(chapters.at(-1).offsetTop + chapters.at(-1).offsetHeight - innerHeight); end = walk.offsetTop + walk.offsetHeight - 60; dirty = true; floor = chapters.at(-1).offsetTop;
     if (cramped()) { fallBack(); return; }
     if (was && old && Math.abs(floor - old) > 2 && !dead) { scrollTo({ top: was.past > 0 ? end + was.past : reach(was.s), behavior: 'instant' }); cur = Math.min(was.s, 5.5 - 1e-4); speed = 0; }      // the window changed shape: stay at the same place in the story
@@ -84,7 +86,7 @@ async function run(walk, signal) {
   // the 3D stopped or never came: back to the plain page, every chapter with its own picture and its words showing, at the same place in the story
   function fallBack() {
     if (dead) return; const at = clamp(Math.round(place()), 0, 5), past = scrollY > end; dead = true; live = null; start = 0; root.classList.remove('live'); body.classList.remove('ink', 'past'); rail.hidden = false;
-    [film, poster, sky, mandala, word, veil, shade, ...chapters.map((c) => c.querySelector('.hold'))].forEach((e) => e.removeAttribute('style')); poster.classList.remove('fill'); poster.firstElementChild.srcset = `${walk.dataset.src}tall/still-0.webp`; poster.lastElementChild.src = `${walk.dataset.src}wide/still-0.webp`;
+    chapters[0].querySelector('.hold').style.removeProperty('--words'); [film, poster, sky, mandala, word, veil, shade, ...chapters.map((c) => c.querySelector('.hold'))].forEach((e) => e.removeAttribute('style')); poster.classList.remove('fill'); poster.firstElementChild.srcset = `${walk.dataset.src}tall/still-0.webp`; poster.lastElementChild.src = `${walk.dataset.src}wide/still-0.webp`;
     if (!past && at) scrollTo({ top: walk.offsetTop + chapters[at].offsetTop, behavior: 'instant' }); opening.done();
   }
   const opening = open(() => { if (cur < .6 && live) { live.back(.2); draw(cur); start = performance.now(); } });

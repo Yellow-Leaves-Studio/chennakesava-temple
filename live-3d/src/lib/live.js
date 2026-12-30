@@ -72,10 +72,17 @@ export async function makeLive(canvas, base, { phone, lost, got, step = () => {}
   const mix = (a, b, t) => a + (b - a) * t, tint = (c, k) => c.map((q) => q * k);
   const numbers = (q, m, cars) => [...q.sunCol, ...q.top, ...q.low, ...q.ground, ...q.amb, ...tint([1, .80, .58], q.bounce), ...tint([1, .60, .32], q.night), ...tint([1, .82, .62], q.hall), ...q.haze, ...(q.disc ?? [0, 6, 27, 46]), q.hazeD, tall && m === 'hall' ? q.exp * 1.5 : q.exp, q.punch, q.sat, +!q.sky, q.clouds, Math.abs(q.fall), +(q.fall < 0), q.flash, +!!q.lamps, +!!(q.lamps && cars)];
   const NAMES = ['uSunCol', 'uSkyTop', 'uSkyLow', 'uGround', 'uAmb', 'uBounce', 'uNight', 'uHall', 'uHaze'], ONES = ['uHazeD', 'uExposure', 'uPunch', 'uSat', 'uCut', 'uClouds', 'uFall', 'uDusk', 'uFlash', 'uGlow', 'uCar'];
+  // phones, first screen: the whole tower stands between the title and the words. room = [where the title ends, where the words begin], in parts of the picture's height
+  let room = null; const HEAD = 41.5, FOOT = 9;
+  function between(e, a, y, py, t) {
+    const c = new PerspectiveCamera(); c.position.set(...e); c.lookAt(...a); c.updateMatrixWorld(); const up = (...p) => { const q = v3(...p).applyMatrix4(c.matrixWorldInverse); return -q.y / q.z; };
+    const top = up(0, HEAD, 0), low = up(0, 0, FOOT), hi = 1 - 2 * room[0], lo = 1 - 2 * room[1], wide = Math.max(y, (top - low) / Math.max(.3, hi - lo)), k = t * t * (3 - 2 * t); return [mix(y, wide, k), mix(py, Math.max(py, lo - low / wide), k)];
+  }
   function state(s) {                                         // s = a place on the Home walk, or [scene, place from 0 to 1, extra turn]
     const { m, eye: e, at: a, fov, sh, fx, put } = film.view(s, tall), asp = tall ? 900 / 1900 : 16 / 9, cover = put || !tall ? 1 : Math.max(1, W / H / asp), pw = H * asp * cover, home = typeof s === 'number', q = MOOD[m];
+    const base = Math.tan(fov * Math.PI / 360) / cover, fitted = tall && home && m === 'cut' && room && s < .7 ? between(e, a, base, sh[1] * cover, 1 - s / .7) : [base, put ? put[1] : sh[1] * cover];
     if (far && m === 'cut' && home) e.forEach((v, i) => (e[i] = v + (v - a[i]) * far * (i === 1 ? .5 : 1)));      // the opening: the camera starts further back
-    return { m, key: m + home, eye: e, at: a, y: Math.tan(fov * Math.PI / 360) / cover, px: put ? put[0] : sh[0] * pw / W + 2 * (1 - pw / W) * (fx - .5), py: put ? put[1] : sh[1] * cover, light: numbers(q, m, home), seen: q.seen, group: q.group, sun: q.box ? q : null };
+    return { m, key: m + home, eye: e, at: a, y: fitted[0], px: put ? put[0] : sh[0] * pw / W + 2 * (1 - pw / W) * (fx - .5), py: fitted[1], light: numbers(q, m, home), seen: q.seen, group: q.group, sun: q.box ? q : null };
   }
   function blend(a, b, t) {                                   // the camera swings round the tower, never through it
     const ra = Math.hypot(a.eye[0], a.eye[2]), rb = Math.hypot(b.eye[0], b.eye[2]), ha = Math.atan2(a.eye[0], a.eye[2]), dh = Math.atan2(b.eye[0], b.eye[2]) - ha, h = ha + (dh - Math.round(dh / 6.28318) * 6.28318) * t, r = mix(ra, rb, t);
@@ -127,6 +134,6 @@ export async function makeLive(canvas, base, { phone, lost, got, step = () => {}
     for (const [i, s] of warm.entries()) { const id = JSON.stringify(s); if (warmed[id]) continue; warmed[id] = true; const q = state(s); lit = ''; shine(q); aim(q); await R.compileAsync(world, eye); if (q.m === 'hall') { wait = true; temple.forEach((o) => (o.material = reflectMat(o.kind))); await R.compileAsync(world, eye); temple.forEach((o) => (o.material = material(o.kind))); wait = false; } const was = now; draw(s); now = was; again(); step(.6 + (i + 1) * .13); await breathe(); await breathe(); }      // drawn once out of sight: the page only shows the second drawing
   }
   let seen = null; const again = () => { lit = ''; if (seen) draw(...seen); };
-  const api = { size, draw: (...a) => { seen = a; draw(...a); }, hold: () => now, spot(p) { const q = v3(...p).applyMatrix4(eye.matrixWorldInverse).applyMatrix4(eye.projectionMatrix), k = tallPx / H; return [(q.x + 1) / 2 * W * k, (1 - q.y) / 2 * tallPx]; }, look: () => { lit = ''; pickTown(); }, rest, back: (q) => (far = q), info: R.info, renderer: R, U, MOOD, scene: () => now?.m, dispose: () => R.dispose(), world };
+  const api = { size, room: (r) => (room = r), draw: (...a) => { seen = a; draw(...a); }, hold: () => now, spot(p) { const q = v3(...p).applyMatrix4(eye.matrixWorldInverse).applyMatrix4(eye.projectionMatrix), k = tallPx / H; return [(q.x + 1) / 2 * W * k, (1 - q.y) / 2 * tallPx]; }, look: () => { lit = ''; pickTown(); }, rest, back: (q) => (far = q), info: R.info, renderer: R, U, MOOD, scene: () => now?.m, dispose: () => R.dispose(), world };
   return api;
 }
