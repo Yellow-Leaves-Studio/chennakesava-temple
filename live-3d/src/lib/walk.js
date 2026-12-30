@@ -38,12 +38,10 @@ async function run(walk, signal) {
   let spot = null, floor = 0;
   // words taller than the space under the header would never be seen whole: strong zoom, very short windows. Those get the plain page
   let started = false; const cramped = () => started && !dead && chapters.slice(1).some((c) => c.querySelector('.txt').offsetHeight + document.querySelector('header').offsetHeight + 16 > innerHeight);
-  let tops = [];
   function measure() {
     const was = spot, old = floor;
     top = walk.offsetTop; const w = walk.clientWidth, h = $('.stage').clientHeight; if (w !== vw || h !== vh) { vw = w; vh = h; tall = vw / vh <= .8; fit(); }
     marks = chapters.map((c, i) => (i ? c.offsetTop + innerHeight * .6 : 0)); marks.push(chapters.at(-1).offsetTop + chapters.at(-1).offsetHeight - innerHeight); end = walk.offsetTop + walk.offsetHeight - 60; dirty = true; floor = chapters.at(-1).offsetTop;
-    if (tall) tops = chapters.map((c) => { const x = c.querySelector('.txt'); return x ? vh - x.offsetHeight - parseFloat(getComputedStyle(x.parentElement).paddingBottom) : vh; });      // where each chapter's words begin
     if (cramped()) { fallBack(); return; }
     if (was && old && Math.abs(floor - old) > 2 && !dead) { scrollTo({ top: was.past > 0 ? end + was.past : reach(was.s), behavior: 'instant' }); cur = Math.min(was.s, 5.5 - 1e-4); speed = 0; }      // the window changed shape: stay at the same place in the story
   }
@@ -66,7 +64,7 @@ async function run(walk, signal) {
     mandala.style.transform = `translate(${tall ? 0 : m[0]}vw,${m[1]}vh) rotate(${(s * 42).toFixed(2)}deg) scale(${m[2]})`; mandala.style.visibility = p === 'cut' ? '' : 'hidden';
     word.style.opacity = clamp(1 - s * 3.2); word.style.transform = `translateY(${-s * vh * .4}px)`;
     const g = ['#b81249', '#f8bd12', '#8a0d3a', '#1c0a10', '#14060c', '#14060c'][clamp(Math.round(s), 0, 5)], on = clamp(1.5 - Math.abs(s - Math.round(s)) * 4) * (Math.round(s) > 0);
-    put('shade', tall ? `linear-gradient(transparent ${Math.round(tops[clamp(Math.round(s), 0, 5)] - 84)}px,${g}e6 ${Math.round(tops[clamp(Math.round(s), 0, 5)] - 6)}px,${g} ${Math.round(tops[clamp(Math.round(s), 0, 5)] + 60)}px)` : p === 'cut' ? (vw / vh < 1.6 || vh <= 520 ? `linear-gradient(90deg,${g}f2,${g}b3 36%,transparent 62%)` : 'none') : p === 'day' && !(vh <= 520 && vw <= 960) ? 'linear-gradient(transparent 38%,#1c0a10e0 96%)' : `linear-gradient(90deg,${g}e6,${g}8c 32%,transparent 62%)`, (v) => (shade.style.background = v)); shade.style.opacity = on;
+    put('shade', tall ? `linear-gradient(transparent 40%,${g} 76%)` : p === 'cut' ? (vw / vh < 1.6 || vh <= 520 ? `linear-gradient(90deg,${g}f2,${g}b3 36%,transparent 62%)` : 'none') : p === 'day' && !(vh <= 520 && vw <= 960) ? 'linear-gradient(transparent 38%,#1c0a10e0 96%)' : `linear-gradient(90deg,${g}e6,${g}8c 32%,transparent 62%)`, (v) => (shade.style.background = v)); shade.style.opacity = on;
     const v = [2.42, 3.42, 4.42].map((q) => (s - q) / .13).find((q) => Math.abs(q) < 1); veil.style.translate = v === undefined ? '0 130%' : `0 ${-v * 118}%`;
     chapters.forEach((e, j) => { const o = j ? clamp(1.7 - Math.abs(s - j) * 5) : clamp(1 - s * 4), h = e.querySelector('.hold'); if (j === 5 && s > 5) { return; } h.style.opacity = o; h.style.pointerEvents = o > .3 ? '' : 'none'; });
     put('num', clamp(Math.round(1 + (s - .55) / .4 * 8), 1, 9), (v) => (num.textContent = v));

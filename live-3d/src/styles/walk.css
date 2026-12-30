@@ -75,8 +75,8 @@
   .word{inset:122px 0 auto;display:flex;justify-content:center;gap:0;font-size:13.7vw;line-height:1.25}.word:lang(te){font-size:18vw;line-height:1.3;inset-block-start:108px}
   .c0 h1{font-size:21px}.c0 h1:lang(te){font-size:19.5px;line-height:1.4}.c0 .who p{font-size:16px}
   .mandala{top:47%;width:118vw}
-  .hold,.c3 .hold{align-items:flex-end;padding:140px 20px 22px}.txt{width:100%}.txt p{font-size:18px}.txt h2,.c3 .txt h2{font-size:42px;margin-bottom:8px}.txt h2:lang(te):lang(te):lang(te){font-size:31px}.c1 .txt{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}.c1 .txt>*{grid-column:1/-1}.c1 .txt h2{grid-area:1/2;margin:0}.c1 .txt .num~p{margin-top:0}.num,.txt .num,.txt .num:lang(te){grid-area:1/1;font-size:60px;line-height:52px;margin:0}.txt p{line-height:1.45}.txt p+p{margin-top:4px}
-  .c1 .still::after{background:linear-gradient(transparent 58%,#f8bd12 72%)}.c2 .still::after{background:linear-gradient(transparent 62%,#8a0d3a 78%)}.c4 .still::after,.c5 .still::after{background:linear-gradient(transparent 42%,#14060c 78%)}
+  .hold,.c3 .hold{align-items:flex-end;padding:140px 20px 40px}.txt{width:100%}.txt p{font-size:18px}.txt h2,.c3 .txt h2{font-size:42px;margin-bottom:8px}.txt h2:lang(te):lang(te):lang(te){font-size:31px}.num,.txt .num,.txt .num:lang(te){font-size:92px;margin-bottom:8px}
+  .c1 .still::after{background:linear-gradient(transparent 45%,#f8bd12 72%)}.c2 .still::after{background:linear-gradient(transparent 45%,#8a0d3a 75%)}.c4 .still::after,.c5 .still::after{background:linear-gradient(transparent 42%,#14060c 78%)}
   .rail,.live .rail{display:none}
   .come .w{padding-block:142px 0}.cols{grid-template-columns:1fr}.come h2:not(.lab):lang(te):lang(te):lang(te){font-size:34px}
 }
