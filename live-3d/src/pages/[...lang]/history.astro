@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Pic from '../../components/Pic.astro';
+import Art from '../../components/Art.astro';
 import stone from '../../assets/stone.jpg';
 import Still from '../../components/Still.astro';
 import { langs, ETV } from '../../lib/site.js';
@@ -8,20 +9,24 @@ export const getStaticPaths = langs;
 const te = Astro.params.lang === 'te';
 const L = (en, t) => (te ? t : en);
 const jump = [['milkmaid', 'The milkmaid', 'గొల్లభామ'], ['kesi', 'The demon Kesi', 'కేశి రాక్షసుడు'], ['tower', 'The tower', 'గోపురం'], ['inscriptions', 'The inscriptions', 'శాసనాలు'], ['sunlight', 'The winter sunlight', 'సూర్యకిరణాలు']];
-const cut = [['1533', 'The tolls and income of two villages', 'రెండు గ్రామాల సుంకాలు, ఆదాయం'], ['1552', 'Ten villages in one grant, at a lunar eclipse', 'చంద్రగ్రహణ సమయంలో ఒకేసారి పది గ్రామాలు'], ['1554', 'A village, to pay for the twelve sankrantis, the days the sun enters a new sign', 'ఏడాదిలో పన్నెండు సంక్రాంతుల ఉత్సవాల కోసం ఒక గ్రామం']];
+const cut = [['1533', 'coins', 'The tolls and income of two villages', 'రెండు గ్రామాల సుంకాలు, ఆదాయం'], ['1552', 'eclipse', 'Ten villages in one grant, at a lunar eclipse', 'చంద్రగ్రహణ సమయంలో ఒకేసారి పది గ్రామాలు'], ['1554', 'twelve', 'A village, to pay for the twelve sankrantis, the days the sun enters a new sign', 'ఏడాదిలో పన్నెండు సంక్రాంతుల ఉత్సవాల కోసం ఒక గ్రామం']];
+const at = (y) => `${((y - 1390) / 560) * 100}%`, day = (n) => `${(n / 29) * 100}%`;      // places on the two date bars, to scale
 ---
 <Base page="history" te={te} title={L('History | Chennakesava Swamy Temple, Markapuram', 'చరిత్ర | చెన్నకేశవ స్వామి ఆలయం, మార్కాపురం')}
   description={L('The milkmaid Marika, the demon Kesi, the nine-storey tower, the 16th-century inscriptions and the winter sunlight at Markapuram’s temple.', 'గొల్లభామ మారిక, కేశి రాక్షసుడు, తొమ్మిది అంతస్తుల గోపురం, 16వ శతాబ్దపు శాసనాలు, శీతాకాలపు సూర్యకిరణాలు.')}>
-  <section class="win silk" data-scene="carving"><Still name="carving" first alt={L('The carved stone base and painted storeys of the tower, as a computer model', 'రాతి పునాది, రంగుల అంతస్తులతో గోపురం: కంప్యూటర్ నమూనా')} /><div class="w">
+  <section class="win silk history" data-scene="carving"><Still name="carving" first alt={L('The carved stone base and painted storeys of the tower, as a computer model', 'రాతి పునాది, రంగుల అంతస్తులతో గోపురం: కంప్యూటర్ నమూనా')} /><div class="w">
     <div class="hello"><h1>{L('History', 'చరిత్ర')}</h1><p class="lead">{L('Two legends, nine storeys, and gifts written on the walls', 'రెండు పురాణ కథలు, తొమ్మిది అంతస్తులు, గోడలపై దానాల శాసనాలు')}</p>
-      <nav class="jump" aria-label={L('On this page', 'ఈ పేజీలో')}>{jump.map(([id, en, t]) => <a href={`#${id}`}>{L(en, t)}</a>)}</nav></div>
-    <article class="card legends" id="milkmaid"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M44 16h32M48 16c2 12 2 16-4 22-18 12-24 24-24 38 0 20 16 32 40 32s40-12 40-32c0-14-6-26-24-38-6-6-6-10-4-22" /><path d="M22 66c10-7 18 7 28 0s18 7 28 0 14 5 20 0M36 90h48" /></svg>
+      <nav class="jump chips" aria-label={L('On this page', 'ఈ పేజీలో')}>{jump.map(([id, en, t]) => <a href={`#${id}`}><Art name={`i-${id}`} />{L(en, t)}</a>)}</nav></div>
+    <article class="card scene-card" id="milkmaid"><Art name="milkmaid" />
       <span class="lab legend">{L('Legend', 'పురాణ కథ')}</span><h2>{L('The milkmaid who named the town', 'ఊరికి పేరిచ్చిన గొల్లభామ')}</h2><p>{L('Marika offered milk to Vishnu and was blessed with a son. She built a small temple in thanks. The town around it became Marikapuram, then Markapuram.', 'మారిక విష్ణువుకు పాలు సమర్పించి కుమారుడిని పొందింది. కృతజ్ఞతగా చిన్న ఆలయం కట్టింది. దాని చుట్టూ పెరిగిన ఊరు మారికాపురం, తర్వాత మార్కాపురం అయింది.')}</p></article>
-    <article class="card legends" id="kesi"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 98c0-9 20-14 46-14s46 5 46 14-20 12-46 12-46-3-46-12zM24 86c0-9 14-14 36-14s36 5 36 14M34 74c0-8 10-12 26-12s26 4 26 12M52 62c0-9 2-14-4-20-9-9-9-20 0-26 7-5 17-5 24 0 9 6 9 17 0 26-6 6-4 11-4 20" /><path d="M54 28v1M66 28v1M60 38v7l-4 5M60 45l4 5" /></svg>
+    <article class="card scene-card" id="kesi"><Art name="kesi" />
       <span class="lab legend">{L('Legend', 'పురాణ కథ')}</span><h2>{L('The demon Kesi', 'కేశి రాక్షసుడు')}</h2><p>{L('Kesi troubled the sages who prayed beside the Gundlakamma river. Vishnu sent the serpent Adisesha to kill him, then stayed here at the sage Markandeya’s request.', 'గుండ్లకమ్మ నది ఒడ్డున తపస్సు చేసే మునులను కేశి బాధించేవాడు. అతన్ని సంహరించడానికి విష్ణువు ఆదిశేషుని పంపాడు. మార్కండేయ మహర్షి కోరికపై ఇక్కడే కొలువయ్యాడు.')}</p></article>
-    <section class="card stack" id="tower"><h2>{L('The tower', 'గోపురం')}</h2><p>{L('Nine storeys, reported as 135 feet tall. The carved stone at the bottom is older than the painted storeys above it.', 'తొమ్మిది అంతస్తులు, ఎత్తు 135 అడుగులని చెబుతారు. కింది రాతి భాగం పైన ఉన్న అంతస్తుల కంటే పాతది.')}</p>
-      <Pic src={stone} alt={L('Weathered stone carvings of pillars and small figures', 'స్తంభాలు, చిన్న బొమ్మలతో పాత రాతి శిల్పం')} caption={L('The old carved stone at the base', 'అడుగున ఉన్న పాత రాతి శిల్పం')} sizes="(max-width: 860px) 100vw, 300px" /></section>
+    <section class="card tower-card" id="tower">
+      <div class="draw"><Art name="tower" /><b class="tall">{L('135 ft', '135 అడుగులు')}</b><span class="new">{L('Painted storeys, newer', 'రంగుల అంతస్తులు, కొత్తవి')}</span><span class="old">{L('Carved stone, older', 'రాతి భాగం, పాతది')}</span></div>
+      <div class="stack"><h2>{L('The tower', 'గోపురం')}</h2><p>{L('Nine storeys, reported as 135 feet tall. The carved stone at the bottom is older than the painted storeys above it.', 'తొమ్మిది అంతస్తులు, ఎత్తు 135 అడుగులని చెబుతారు. కింది రాతి భాగం పైన ఉన్న అంతస్తుల కంటే పాతది.')}</p>
+      <Pic src={stone} alt={L('Weathered stone carvings of pillars and small figures', 'స్తంభాలు, చిన్న బొమ్మలతో పాత రాతి శిల్పం')} caption={L('The old carved stone at the base', 'అడుగున ఉన్న పాత రాతి శిల్పం')} sizes="(max-width: 860px) 100vw, 300px" /></div></section>
     <section class="card stack"><h2>{L('When was it built?', 'ఎప్పుడు కట్టారు?')}</h2>
+        <div class="line" aria-hidden="true"><i class="span" style={`left:${at(1405)};width:calc(${at(1459)} - ${at(1405)})`}></i>{[1529, 1837, 1929].map((y) => <i class="dot" style={`left:${at(y)}`}></i>)}{[1405, 1529, 1837, 1929].map((y) => <b style={`left:${at(y)}`}>{y}</b>)}</div>
         <table class="years"><tbody>
           <tr><th scope="row">1405</th><td>{L('Built between 1405 and 1459 under the Vijayanagara rulers, say most accounts', '1405 – 1459 మధ్య విజయనగర రాజుల కాలంలో కట్టారని ఎక్కువ మంది చెబుతారు')}</td></tr>
           <tr><th scope="row">1529</th><td>{L('Finished by Achyuta Devaraya, says', 'అచ్యుత దేవరాయలు పూర్తి చేశారు:')} <a href={ETV}>{L('ETV Bharat, 2026', 'ఈటీవీ భారత్, 2026')}</a></td></tr>
@@ -29,11 +34,12 @@ const cut = [['1533', 'The tolls and income of two villages', 'రెండు �
           <tr><th scope="row">1929</th><td>{L('Or the tower was built then by a devotee named Lingaraju, says ETV Bharat', 'లేదా లింగరాజు అనే భక్తుడు అప్పుడు గోపురం కట్టించారు: ఈటీవీ భారత్')}</td></tr>
         </tbody></table>
       <p>{L('Many accounts also credit King Krishnadevaraya, who ruled later, from 1509 to 1529. We do not know which dates are right.', 'కృష్ణదేవరాయలు కట్టించారని కూడా చాలా మంది చెబుతారు. కానీ ఆయన పాలించింది 1509 – 1529 మధ్య. ఏ తేదీలు సరైనవో మాకు తెలియదు.')}</p></section>
-    <section class="card night" id="inscriptions">
+    <section class="card slab" id="inscriptions">
     <h2>{L('What people wrote on the walls', 'గోడలపై రాసిన దానాలు')}</h2>
-    <ul class="cut">{cut.map(([y, en, t]) => <li><span class="big">{y}</span><p>{L(en, t)}</p></li>)}</ul>
+    <ul class="cut">{cut.map(([y, art, en, t]) => <li><Art name={art} /><span class="big">{y}</span><p>{L(en, t)}</p></li>)}</ul>
     <p class="sm">{L('Three of nine records, dated 1533 to 1569, published in South Indian Inscriptions, volume 16.', '1533 – 1569 మధ్య తొమ్మిది శాసనాల్లో మూడు. మూలం: సౌత్ ఇండియన్ ఇన్‌స్క్రిప్షన్స్, 16వ సంపుటి.')}</p>
     </section>
-    <section class="card stack" id="sunlight"><h2>{L('The winter sunlight', 'శీతాకాలపు సూర్యకిరణాలు')}</h2><p class="lead">{L('For about twenty minutes at dawn, sunlight is said to reach the deity. Most accounts say from 16 December to 14 January. One says 23 December to 3 January, between 6:40 and 7:00 AM.', 'తెల్లవారుజామున సుమారు ఇరవై నిమిషాలు సూర్యకిరణాలు స్వామివారిని తాకుతాయని చెబుతారు. డిసెంబర్ 16 నుంచి జనవరి 14 వరకు అని ఎక్కువ మంది, డిసెంబర్ 23 నుంచి జనవరి 3 వరకు ఉదయం 6:40 – 7:00 మధ్య అని ఒకరు రాశారు.')}</p></section>
+    <section class="card scene-card" id="sunlight"><Art name="sun" /><h2>{L('The winter sunlight', 'శీతాకాలపు సూర్యకిరణాలు')}</h2><p class="lead">{L('For about twenty minutes at dawn, sunlight is said to reach the deity. Most accounts say from 16 December to 14 January. One says 23 December to 3 January, between 6:40 and 7:00 AM.', 'తెల్లవారుజామున సుమారు ఇరవై నిమిషాలు సూర్యకిరణాలు స్వామివారిని తాకుతాయని చెబుతారు. డిసెంబర్ 16 నుంచి జనవరి 14 వరకు అని ఎక్కువ మంది, డిసెంబర్ 23 నుంచి జనవరి 3 వరకు ఉదయం 6:40 – 7:00 మధ్య అని ఒకరు రాశారు.')}</p>
+      <div class="days-bar" aria-hidden="true"><i class="most"></i><i class="one" style={`left:${day(7)};width:${day(11)}`}></i><b style="left:0">{L('16 Dec', 'డిసెం 16')}</b><b class="in" style={`left:${day(7)}`}>{L('23 Dec', 'డిసెం 23')}</b><b class="in" style={`left:${day(18)}`}>{L('3 Jan', 'జన 3')}</b><b class="end" style="left:100%">{L('14 Jan', 'జన 14')}</b></div></section>
   </div></section>
 </Base>

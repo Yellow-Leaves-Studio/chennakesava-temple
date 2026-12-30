@@ -67,3 +67,6 @@ The temple is made once and stays on screen. Going to another page changes only 
 - The silver chariot is not shown in Brahmotsavam or in the Festivals street, because April uses a different, wooden one. It has its own card under Ratha Saptami.
 
 Measured at 1440 x 810 on an M4 Mac: six page changes at a steady 60 frames a second, with one dropped frame in all. Not measured on a real phone.
+
+## History drawings
+`src/components/Art.astro` holds every drawing on the History page: three scenes, the tower, three inscription pictures and the five menu icons. They are decoration and hidden from screen readers; the words say everything. No deity is drawn: the shrine is empty with a lamp. The two date bars are to scale.
