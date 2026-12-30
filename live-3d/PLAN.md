@@ -73,3 +73,6 @@ Measured at 1440 x 810 on an M4 Mac: six page changes at a steady 60 frames a se
 
 ## First screen on phones
 On a real phone the picture is as tall as the screen without the browser's bars, but the words sit above the visible bar. `walk.js` measures the room between the title and the words, and `live.js` (`between`) fits the whole tower into it, so only a thin fade is needed. Test at 402x682 with the picture 74px taller than the window.
+
+## Icons, sharing and search
+`public/favicon.svg` is the drawing the other icons were made from; `src/assets/og-en.jpg` and `og-te.jpg` are the pictures shown when a link is shared. `Base.astro` tells search engines only facts that are on the pages. `robots.txt` counts only at the top of a domain, so it starts to work with the site's own domain.

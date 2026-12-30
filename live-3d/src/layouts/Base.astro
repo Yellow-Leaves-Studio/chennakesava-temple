@@ -1,26 +1,36 @@
 ---
 import { getImage } from 'astro:assets';
-import tower from '../assets/og.jpg';
+import ogEn from '../assets/og-en.jpg';
+import ogTe from '../assets/og-te.jpg';
 import '../styles/site.css';
 import '../styles/walk.css';
 import '../styles/cine.css';
 import mandala from '../assets/mandala.svg?url';
 import { fonts } from '../lib/fonts.js';
-import { base, link, NAV, PHOTO, ENGLISH_ONLY } from '../lib/site.js';
+import { base, link, NAV, MAP, PHOTO, ENGLISH_ONLY } from '../lib/site.js';
 import hours from '../data/hours.json';
 
 const { page, te, title, description, home = false, lost = false } = Astro.props;
 const L = (en, t) => (te ? t : en);
 const abs = (p) => new URL(p, Astro.site).href;
 const half = te && ENGLISH_ONLY.includes(page);
-const og = await getImage({ src: tower, width: 1200, format: 'jpg' });
+const og = await getImage({ src: te ? ogTe : ogEn, width: 1200, format: 'jpg', quality: 86 });
 const section = page.split('/')[0];
-const schema = {
-  '@context': 'https://schema.org', '@type': 'HinduTemple',
-  name: 'Sri Lakshmi Chennakesava Swamy Temple', alternateName: 'శ్రీ లక్ష్మీ చెన్నకేశవ స్వామి దేవస్థానం',
+// What search engines are told. Only facts that are on the pages themselves; this site is about the temple and is not the temple's own
+const siteName = L('Chennakesava Swamy Temple, Markapuram', 'చెన్నకేశవ స్వామి ఆలయం, మార్కాపురం'), homeUrl = abs(link('')), temple = {
+  '@type': 'HinduTemple', '@id': `${homeUrl}#temple`,
+  name: 'Sri Lakshmi Chennakesava Swamy Temple', alternateName: ['శ్రీ లక్ష్మీ చెన్నకేశవ స్వామి దేవస్థానం', 'Markapuram Chennakesava Temple', 'Markapur Chennakesava Swamy Temple'],
+  image: abs(og.src), hasMap: MAP,
   address: { '@type': 'PostalAddress', streetAddress: 'Clock Tower Circle', addressLocality: 'Markapuram', addressRegion: 'Andhra Pradesh', postalCode: '523316', addressCountry: 'IN' },
   openingHours: Object.entries(hours.weekly).flatMap(([d, s]) => s.filter((x) => x.sure).map((x) => `${d[0].toUpperCase()}${d[1]} ${x.open}-${x.close}`)),
 };
+const crumbs = [['', 'Home', 'హోమ్'], ...(page.includes('/') ? [NAV.find(([p]) => p === section)] : []), [page, title.split(' | ')[0], title.split(' | ')[0]]];
+const schema = { '@context': 'https://schema.org', '@graph': [
+  { '@type': 'WebSite', '@id': `${homeUrl}#site`, url: homeUrl, name: 'Chennakesava Swamy Temple, Markapuram', alternateName: ['Markapuram Temple', 'చెన్నకేశవ స్వామి ఆలయం, మార్కాపురం'], inLanguage: ['en', 'te'] },
+  { '@type': page === 'about' ? 'AboutPage' : 'WebPage', '@id': abs(link(page, te)), url: abs(link(page, te)), name: title, description, inLanguage: te ? 'te' : 'en', isPartOf: { '@id': `${homeUrl}#site` }, about: { '@id': `${homeUrl}#temple` }, primaryImageOfPage: abs(og.src) },
+  temple,
+  ...(home ? [] : [{ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([p, en, t], i) => ({ '@type': 'ListItem', position: i + 1, name: L(en, t), item: abs(link(p, te)) })) }]),
+] };
 ---
 <!doctype html>
 <html lang={te ? 'te' : 'en'}>
@@ -33,18 +43,30 @@ const schema = {
   {!lost && !ENGLISH_ONLY.includes(page) && <>
     <link rel="alternate" hreflang="en" href={abs(link(page))} />
     <link rel="alternate" hreflang="te" href={abs(link(page, true))} />
+    <link rel="alternate" hreflang="x-default" href={abs(link(page))} />
   </>}
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={siteName} />
+  <meta property="og:locale" content={te ? 'te_IN' : 'en_IN'} />
+  <meta property="og:locale:alternate" content={te ? 'en_IN' : 'te_IN'} />
   {!lost && <meta property="og:url" content={abs(link(page, te))} />}
   <meta property="og:image" content={abs(og.src)} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={L('The nine-storey temple tower in front of a golden mandala, as a computer model', 'బంగారు మండలం ముందు తొమ్మిది అంతస్తుల ఆలయ గోపురం, కంప్యూటర్ నమూనా')} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#f8bd12" />
-  <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}/favicon.ico`} sizes="16x16 32x32 48x48" />
+  <link rel="icon" href={`${base}/icon-96.png`} type="image/png" sizes="96x96" />
+  <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" sizes="any" />
+  <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+  <link rel="manifest" href={`${base}/site.webmanifest`} />
+  <link rel="sitemap" type="application/xml" href={`${base}/sitemap.xml`} />
   {['anek', 'baloo'].map((f) => <link rel="preload" as="font" type="font/woff2" crossorigin href={`${base}/fonts/${f}-${te ? 'telugu' : 'latin'}.woff2`} />)}
   <style is:inline set:html={fonts}></style>
-  {home && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  {!lost && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head>
 <body class="onwalk">
   <a class="skip" href="#main">{L('Skip to content', 'నేరుగా సమాచారానికి')}</a>

@@ -23,7 +23,7 @@ const list = (group, pick) => { const n = group.filter((f) => !f.fact).filter(pi
 const isRule = (f) => f.en !== 'Parking';
 const rules = list(facts.before, isRule), help = list([...facts.before.filter((f) => !isRule(f)), ...facts.access], () => true);
 ---
-<Base page="visit" te={te} title={L('Visit: hours and directions | Chennakesava Swamy Temple', 'సందర్శన: సమయాలు, దారి | చెన్నకేశవ స్వామి ఆలయం')}
+<Base page="visit" te={te} title={L('Visit: hours and directions | Chennakesava Temple, Markapuram', 'సందర్శన: సమయాలు, దారి | చెన్నకేశవ స్వామి ఆలయం')}
   description={L('Opening hours for today and any other day, directions, and what to know before visiting Chennakesava Swamy Temple, Markapuram.', 'మార్కాపురం చెన్నకేశవ స్వామి ఆలయం: ఈ రోజు సమయాలు, దారి, వచ్చే ముందు తెలుసుకోవలసినవి.')}>
   <noscript><style>.pick,.visit .day{display:none!important}</style></noscript>
   <section class="win silk visit" data-scene="arrive"><Still name="arrive" byHour first alt={L('The temple tower and gateway seen from the street, as a computer model', 'వీధి నుంచి కనిపించే ఆలయ గోపురం, ద్వారం: కంప్యూటర్ నమూనా')} /><div class="w">
