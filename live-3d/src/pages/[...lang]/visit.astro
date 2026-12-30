@@ -7,7 +7,7 @@ import gate from '../../assets/gate.webp';
 import gateway from '../../assets/gateway.jpg';
 import hours from '../../data/hours.json';
 import facts from '../../data/visit.json';
-import { longDate, bar } from '../../lib/words.js';
+import { longDate, bar, parts, kind, span } from '../../lib/words.js';
 import { dayPlan, indiaNow } from '../../lib/status.js';
 import { langs, link, MAP } from '../../lib/site.js';
 export const getStaticPaths = langs;
@@ -15,11 +15,10 @@ const te = Astro.params.lang === 'te';
 const L = (en, t) => (te ? t : en);
 const checked = longDate(hours.checkedOn, te, { day: 'numeric', month: 'long', year: 'numeric' });
 const today = dayPlan(hours, indiaNow().date);
-const rows = [
-  [L('Morning', 'ఉదయం'), L('6:00 AM to 12 noon', '6:00 – 12:00'), L('6:00 AM to 12 noon', '6:00 – 12:00')],
-  [L('Midday', 'మధ్యాహ్నం'), L('May be closed', 'మూసి ఉండవచ్చు'), L('Closed', 'మూసి ఉంటుంది')],
-  [L('Evening', 'సాయంత్రం'), L('5:00 PM to 8:30 PM', '5:00 – 8:30'), L('5:00 PM to 8:30 PM', '5:00 – 8:30')],
-];
+// the table comes from hours.json, like everything else that states a time
+const week = JSON.stringify(hours.weekly.sunday); if (['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].some((d) => JSON.stringify(hours.weekly[d]) !== week)) throw new Error('hours.json: Sunday to Friday are no longer the same, so the table on Visit needs new columns');
+const names = [['Morning', 'ఉదయం', '00:00', '12:00'], ['Midday', 'మధ్యాహ్నం', '12:00', '16:00'], ['Evening', 'సాయంత్రం', '16:00', '24:00']], cell = (day, a, b) => { const x = parts({ slots: hours.weekly[day] }).find((q) => q.open >= a && q.open < b); return !x ? kind('closed', te) : x.kind !== 'open' ? kind(x.kind, te) : te ? `${+x.open.slice(0, 2) % 12 || 12}${x.open.slice(2)} – ${+x.close.slice(0, 2) % 12 || 12}${x.close.slice(2)}` : span(x); };
+const rows = names.map(([en, t, a, b]) => [L(en, t), cell('sunday', a, b), cell('saturday', a, b)]);
 const known = [...facts.before, ...facts.access].filter((f) => f.fact);
 const list = (group, pick) => { const n = group.filter((f) => !f.fact).filter(pick).map((f) => L(f.en.toLowerCase(), f.te)); return te || n.length < 2 ? n.join(', ') : `${n.slice(0, -1).join(', ')} or ${n.at(-1)}`; };
 const isRule = (f) => f.en !== 'Parking';

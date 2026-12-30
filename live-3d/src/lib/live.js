@@ -16,7 +16,7 @@ MOOD.day = { ...MOOD.cut, box: [[-32, 0, -104], [32, 44, 14]], flash: 0 }; MOOD.
 const FOCUS = { cut: null, day: [.2, .16], hall: [.62, .62], night: [.68, .69] };
 
 export async function makeLive(canvas, base, { phone, lost, got, step = () => {} }) {
-  const R = new WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true, stencil: false, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.autoClear = false; R.toneMapping = NoToneMapping; R.outputColorSpace = LinearSRGBColorSpace; R.info.autoReset = false; R.sortObjects = false;
+  const R = new WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true, stencil: false, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.autoClear = false; R.toneMapping = NoToneMapping; R.outputColorSpace = LinearSRGBColorSpace; R.info.autoReset = false; R.sortObjects = false; R.debug.onShaderError = () => lost();
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost(); });
   const world = new Scene(), eye = new PerspectiveCamera(45, 1, .25, 900), twin = new PerspectiveCamera(), U = {}; world.matrixWorldAutoUpdate = false; eye.matrixAutoUpdate = false; twin.matrixAutoUpdate = false;
   const set = (o) => { for (const [k, v] of Object.entries(o)) U[k] = { value: v }; };
@@ -59,7 +59,7 @@ export async function makeLive(canvas, base, { phone, lost, got, step = () => {}
   let bulbs; { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(L.lamps), 3)); g.computeBoundingSphere(); bulbs = new Points(g, new ShaderMaterial({ glslVersion: GLSL3, uniforms: { uH: { value: 1 }, uSize: { value: .30 } }, vertexShader: BULBV, fragmentShader: BULBF, transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor })); bulbs.visible = false; bulbs.matrixAutoUpdate = false; }
   world.add(sky);
 
-  let last = 0, W = 1, H = 1, tall = false, mode = '', fx = .5, far = 0;
+  let last = 0, W = 1, H = 1, tall = false, mode = '', fx = .5, far = 0, wide = 0, wait = false;
   function aim(s, c = eye) {
     const m = part(s), g = SEG[m], [e, a, fov, sh] = cam(g.K, Math.min(s, g.to - 1e-6), tall), asp = tall ? 900 / 1900 : 16 / 9, cover = m === 'cut' && !tall ? 1 : Math.max(1, W / H / asp), pw = H * asp * cover, t = (s - g.from) / (g.to - g.from);
     fx = tall ? .5 : m === 'cut' ? focus(s) : FOCUS[m][0] + (FOCUS[m][1] - FOCUS[m][0]) * t;
@@ -78,6 +78,7 @@ export async function makeLive(canvas, base, { phone, lost, got, step = () => {}
     town.forEach((o) => { const n = o.sets?.[m]; o.visible = !!n; if (n) { o.instanceMatrix = n; o.count = n.count; } }); shadow(q);
   }
   function draw(s) {
+    if (wait) return;
     const m = aim(s); scene(m); R.info.reset(); U.uBack.value.multiplyMatrices(eye.matrixWorld, eye.projectionMatrixInverse);
     if (m === 'hall') {                                       // the same view from below the floor
       twin.matrixWorld.multiplyMatrices(flip, eye.matrixWorld); twin.matrixWorldInverse.copy(twin.matrixWorld).invert(); twin.projectionMatrix.copy(eye.projectionMatrix); twin.projectionMatrixInverse.copy(eye.projectionMatrixInverse); twin.position.setFromMatrixPosition(twin.matrixWorld);
@@ -87,7 +88,7 @@ export async function makeLive(canvas, base, { phone, lost, got, step = () => {}
     R.clear(); R.render(world, eye); last = s;
   }
   eye.matrixWorldAutoUpdate = false;
-  function size(w, h, ratio, t) { W = Math.round(w * ratio); H = Math.round(h * ratio); if (t !== tall) { tall = t; mode = ''; pickTown(); } R.setSize(W, H, false); U.uScreen.value.set(W, H); bulbs.material.uniforms.uH.value = H; mirror.setSize(Math.max(4, W >> 1), Math.max(4, H >> 1)); }
+  function size(w, h, ratio, t) { W = Math.round(w * ratio); H = Math.round(h * ratio); if (t !== tall || W / H > wide + .01) { tall = t; wide = W / H; mode = ''; pickTown(); } R.setSize(W, H, false); U.uScreen.value.set(W, H); bulbs.material.uniforms.uH.value = H; mirror.setSize(Math.max(4, W >> 1), Math.max(4, H >> 1)); }
 
   // the town: only houses and trees that some view along the path can see are kept
   let spots = [];
@@ -108,7 +109,7 @@ export async function makeLive(canvas, base, { phone, lost, got, step = () => {}
     const P = await places; spots = Object.entries(by).map(([n, o]) => [n, o, P[n]]); pickTown(); dispose(); world.add(bulbs);
     // draw order: solid things, then sky where nothing stands, then ground that may fade
     for (const o of temple) reflectMat(o.kind); step(.6); await breathe();
-    for (const q of [3, 4, 5]) { mode = ''; aim(q); scene(part(q)); await R.compileAsync(world, eye); if (part(q) === 'hall') { temple.forEach((o) => (o.material = reflectMat(o.kind))); await R.compileAsync(world, eye); temple.forEach((o) => (o.material = material(o.kind))); } const now = last; draw(q); draw(now); step(.6 + (q - 2) * .13); await breathe(); await breathe(); }      // drawn once out of sight: the page only shows the second drawing
+    for (const q of [3, 4, 5]) { mode = ''; aim(q); scene(part(q)); await R.compileAsync(world, eye); if (part(q) === 'hall') { wait = true; temple.forEach((o) => (o.material = reflectMat(o.kind))); await R.compileAsync(world, eye); temple.forEach((o) => (o.material = material(o.kind))); wait = false; } const now = last; draw(q); draw(now); step(.6 + (q - 2) * .13); await breathe(); await breathe(); }      // drawn once out of sight: the page only shows the second drawing
   }
   return { size, draw, rest, back: (q) => (far = q), info: R.info, renderer: R, U, MOOD, scene: () => mode, redo: () => (mode = ''), dispose: () => R.dispose(), aim, world };
 }

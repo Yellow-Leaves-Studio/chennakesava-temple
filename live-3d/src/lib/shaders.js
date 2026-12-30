@@ -48,7 +48,7 @@ void main() {
   vec3 n0 = normalize(vN) * (gl_FrontFacing ? 1. : -1.), n = n0, v = normalize(cameraPosition - vP), c = vC, an = abs(n0); float sky = vL.x * vL.x, ao = clamp(sky * 1.7, 0., 1.);
   vec2 uv = face(vP, an), dx = face(dFdx(vP), an), dy = face(dFdy(vP), an);
   #define BUMP(k, s) { vec2 g = (textureGrad(uSlope, uv * (k), dx * (k), dy * (k)).rg - .5) * (s); n = normalize(n - (an.y > .7 ? vec3(g.x, 0., g.y) : an.x > an.z ? vec3(0., g.y, g.x) : vec3(g.x, g.y, 0.))); }
-  vec3 to = uHeart - vP; float far2 = dot(to, to); vec3 hl = to / sqrt(far2), lamp = vec3(1., .84, .62) * 2.6 / (.5 + far2) * smoothstep(-.2, .7, dot(n0, hl)) * smoothstep(4.3, 2.6, length(to.xz)) * step(vP.y, uHeart.y + .25);
+  vec3 to = uHeart - vP; float far2 = dot(to, to); vec3 hl = to / sqrt(far2), lamp = vec3(1., .84, .62) * 2.6 / (.5 + far2) * smoothstep(-.2, .7, dot(n0, hl)) * (1. - smoothstep(2.6, 4.3, length(to.xz))) * step(vP.y, uHeart.y + .25);
   float s = shade(); vec3 col;
   #if KIND == 6
     c = mix(c * vec3(.16, .13, .11), c, smoothstep(.04, .42, sky)); BUMP(.9, 1.5) BUMP(2.6, 1.9) BUMP(7.1, .9)      // beaten by hand, never quite flat
@@ -65,6 +65,12 @@ void main() {
 
 export const FRAG = /* glsl */`
 precision highp float; precision highp sampler2DShadow;
+
+#ifdef MIRROR
+#define FACING (gl_FrontFacing ? -1. : 1.)
+#else
+#define FACING (gl_FrontFacing ? 1. : -1.)
+#endif
 in vec3 vP, vN, vC; in vec4 vL, vS; out vec4 outColor;
 uniform sampler2D uSlope, uMirror; uniform sampler2DShadow uSunMap; uniform vec4 uTop; uniform vec2 uScreen; uniform float uCut, uSunOn, uTexel, uFlash;
 ${COMMON}
@@ -81,9 +87,9 @@ vec4 brick(vec2 p, vec2 size, float off, float gap) {       // r = joint, g = th
 }
 #define mul(c, k, f) c = mix(c, c * (k), f)
 void main() {
-  vec3 n0 = normalize(vN) * (gl_FrontFacing ? 1. : -1.), n = n0, v = normalize(cameraPosition - vP), c = vC, an = abs(n0); vec4 l = vL * vL * uTop;
+  vec3 n0 = normalize(vN) * FACING, n = n0, v = normalize(cameraPosition - vP), c = vC, an = abs(n0); vec4 l = vL * vL * uTop;
   vec2 uv = face(vP, an), dx = face(dFdx(vP), an), dy = face(dFdy(vP), an);
-  float side = smoothstep(.75, .35, an.y), up = smoothstep(.55, .9, n0.y), ao = sat(max(vL.x * 1.15, vL.w * 1.3)), rough = .9, metal = 0., spec = .02, wet = 0.;
+  float side = (1. - smoothstep(.35, .75, an.y)), up = smoothstep(.55, .9, n0.y), ao = sat(max(vL.x * 1.15, vL.w * 1.3)), rough = .9, metal = 0., spec = .02, wet = 0.;
   #define N(k) textureGrad(uNoise, uv * (k), dx * (k), dy * (k))
   #define BUMP(k, s) { vec2 g = (textureGrad(uSlope, uv * (k), dx * (k), dy * (k)).rg - .5) * (s); vec3 q = an.y > .7 ? vec3(g.x, 0., g.y) : an.x > an.z ? vec3(0., g.y, g.x) : vec3(g.x, g.y, 0.); n = normalize(n - q); }
   #if KIND == 9
@@ -96,26 +102,26 @@ void main() {
   #if KIND == 0                                              // limewash and faded enamel, dirty in the corners, dark on the ledges
     float g = dot(c, vec3(.3, .6, .1)); c = mix(vec3(g), c, .86) * .86; mul(c, vec3(.80, .70, .55), smoothstep(.42, .72, mid) * .28); c = mix(c, vec3(.62, .52, .40), smoothstep(.4, .68, big) * .22);
     mul(c, vec3(.36, .31, .26), smoothstep(.52, .74, streak) * .62 * side); c = mix(c, vec3(.19, .165, .135), mix(.06, .62, smoothstep(.5, .95, mid + big * .4)) * up);
-    mul(c, vec3(.27, .19, .12), smoothstep(.80, .30, ao) * .85); c = mix(c, vec3(.06, .045, .035), smoothstep(.55, .15, ao) * .6); c = mix(c, vec3(.50, .43, .34), smoothstep(.62, .74, fine) * .5 * smoothstep(.5, .6, mid)); BUMP(1.1, .55) BUMP(.27, .35)
+    mul(c, vec3(.27, .19, .12), (1. - smoothstep(.30, .80, ao)) * .85); c = mix(c, vec3(.06, .045, .035), (1. - smoothstep(.15, .55, ao)) * .6); c = mix(c, vec3(.50, .43, .34), smoothstep(.62, .74, fine) * .5 * smoothstep(.5, .6, mid)); BUMP(1.1, .55) BUMP(.27, .35)
   #elif KIND == 1                                            // granite blocks: speckled, stained, joints between courses
     float g = dot(c, vec3(.3, .6, .1)); c = mix(vec3(g), c, .8) * .74; vec4 b = brick(vec2(vP.x + vP.z, vP.y), vec2(1.55, .62), .43, .004); c *= mix(vec3(1.), mix(vec3(.86), vec3(1.1, 1.07, 1.02), b.g) * mix(vec3(1.), vec3(.45, .41, .37), b.r), side);
-    float spk = N(3.1).b; mul(c, vec3(.35, .33, .32), smoothstep(.56, .7, spk) * .5); c = mix(c, vec3(.62, .58, .52), smoothstep(.44, .32, spk) * .3);
-    mul(c, vec3(.66, .56, .44), smoothstep(.42, .74, mid) * .5); mul(c, vec3(.34, .31, .28), smoothstep(.5, .72, streak) * .7 * side); mul(c, vec3(.26, .21, .16), smoothstep(.7, .15, ao) * .8); c = mix(c, vec3(.17, .15, .125), mix(.08, .42, smoothstep(.4, .8, mid)) * up); BUMP(1.1, .8) BUMP(.27, .6)
+    float spk = N(3.1).b; mul(c, vec3(.35, .33, .32), smoothstep(.56, .7, spk) * .5); c = mix(c, vec3(.62, .58, .52), (1. - smoothstep(.32, .44, spk)) * .3);
+    mul(c, vec3(.66, .56, .44), smoothstep(.42, .74, mid) * .5); mul(c, vec3(.34, .31, .28), smoothstep(.5, .72, streak) * .7 * side); mul(c, vec3(.26, .21, .16), (1. - smoothstep(.15, .7, ao)) * .8); c = mix(c, vec3(.17, .15, .125), mix(.08, .42, smoothstep(.4, .8, mid)) * up); BUMP(1.1, .8) BUMP(.27, .6)
   #elif KIND == 4 || KIND == 9
     #if KIND == 9
       float mid = N(.27).r, big = N(.045).r, fine = N(1.1).g, streak = big;
     #endif
     vec4 b = brick(vP.xz, vec2(1.25, .85), .37, .006); vec3 slab = mix(vec3(.36, .315, .26), vec3(.46, .42, .36), smoothstep(.35, .7, mid)) * mix(.78, 1.12, b.g) * mix(vec3(1.), vec3(.42, .37, .3), b.r);
     slab = mix(slab, vec3(.40, .31, .22), smoothstep(.45, .7, big) * .6); slab = mix(slab, vec3(.16, .14, .12), smoothstep(.6, .78, streak) * .35); vec3 earth = mix(vec3(.40, .29, .19), vec3(.28, .20, .13), smoothstep(.35, .7, mid));
-    c = mix(earth, slab, smoothstep(-.03, -.01, vP.y)); c = mix(c, vec3(.09, .07, .055), smoothstep(.7, .2, ao) * .6); BUMP(1.1, .6)
+    c = mix(earth, slab, smoothstep(-.03, -.01, vP.y)); c = mix(c, vec3(.09, .07, .055), (1. - smoothstep(.2, .7, ao)) * .6); BUMP(1.1, .6)
   #elif KIND == 5                                            // polished floor
     vec4 b = brick(vP.xz, vec2(1.2), 0., .002); c = c * vec3(.42, .42, .44) * mix(vec3(1.), vec3(.75, .75, .78), b.g) * (1. - .7 * b.r); c = mix(c, vec3(.11, .11, .115), smoothstep(.56, .74, mid) * .25); wet = 1.; rough = mix(.07, .34, smoothstep(.35, .75, mid));
   #elif KIND == 3                                            // brass and copper
-    mul(c, vec3(.42, .30, .20), smoothstep(.4, .75, mid) * .6); mul(c, vec3(.2, .13, .08), smoothstep(.6, .15, ao) * .6); metal = 1.; rough = mix(.24, .55, smoothstep(.3, .7, mid)); BUMP(1.1, .22)
+    mul(c, vec3(.42, .30, .20), smoothstep(.4, .75, mid) * .6); mul(c, vec3(.2, .13, .08), (1. - smoothstep(.15, .6, ao)) * .6); metal = 1.; rough = mix(.24, .55, smoothstep(.3, .7, mid)); BUMP(1.1, .22)
   #elif KIND == 6                                            // beaten silver and gold
-    mul(c, vec3(.22, .19, .16), smoothstep(.62, .2, ao) * .75); metal = 1.; rough = .26; BUMP(2.3, .75) BUMP(6.1, .5)
+    mul(c, vec3(.22, .19, .16), (1. - smoothstep(.2, .62, ao)) * .75); metal = 1.; rough = .26; BUMP(2.3, .75) BUMP(6.1, .5)
   #elif KIND == 7                                            // cloth, wood, flowers, horses
-    mul(c, vec3(.4, .34, .3), smoothstep(.6, .15, ao) * .7); spec = .04; rough = .55; BUMP(2.3, .2)
+    mul(c, vec3(.4, .34, .3), (1. - smoothstep(.15, .6, ao)) * .7); spec = .04; rough = .55; BUMP(2.3, .2)
   #elif KIND == 8
     outColor = vec4(finish(vec3(1., .88, .70) * 5.), 1.); return;
   #elif KIND == 10                                           // houses and trunks
@@ -160,7 +166,7 @@ export const SKYF = /* glsl */`precision highp float; in vec3 vD; out vec4 outCo
 void main() { vec3 d = normalize(vD), c = clouds(heaven(d), d); c = mix(uHaze, c, smoothstep(-.01, .10, d.y)); float r = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))); outColor = vec4(finish(c) + (r - .5) / 255., 1.); }`;
 
 export const BULBV = /* glsl */`uniform float uH, uSize; out float vA; void main() { vec4 p = viewMatrix * vec4(position, 1.); float s = uSize * uH * projectionMatrix[1][1] / -p.z; gl_PointSize = clamp(s, 3., 60.); vA = min(1., s * s / 9. + .25); gl_Position = projectionMatrix * p; }`;
-export const BULBF = /* glsl */`precision mediump float; in float vA; out vec4 outColor; void main() { float r = length(gl_PointCoord - .5) * 2.; float k = max(0., 1. - r); float core = smoothstep(.34, .2, r); outColor = vec4((vec3(1., .52, .18) * k * k * .55 + vec3(1., .86, .6) * core) * vA, 0.); }`;
+export const BULBF = /* glsl */`precision mediump float; in float vA; out vec4 outColor; void main() { float r = length(gl_PointCoord - .5) * 2.; float k = max(0., 1. - r); float core = (1. - smoothstep(.2, .34, r)); outColor = vec4((vec3(1., .52, .18) * k * k * .55 + vec3(1., .86, .6) * core) * vA, 0.); }`;
 
 // Two small repeating pictures made on the graphics chip at the start, so nothing is downloaded for them: cloudy noise at three sizes, and the slopes of it for relief
 export const NOISEF = /* glsl */`precision highp float; in vec2 vU; out vec4 outColor; uniform float uPart;

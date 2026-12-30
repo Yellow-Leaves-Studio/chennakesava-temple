@@ -73,7 +73,7 @@ const schema = {
 
     function paint() {
       const s = status(hours), said = say(s, te), { head } = said, { date, minutes } = indiaNow(), plan = dayPlan(hours, date);
-      const f = festivalState(festivals.brahmotsavam.upcoming), why = s.special ? said.why : festivalNote(f, date, te) || said.why;
+      const f = festivalState(festivals.brahmotsavam.upcoming), why = s.special ? said.why : festivalNote(f, date, te, festivals.brahmotsavam.upcoming?.end) || said.why;
       put('[data-status]', head);
       all('[data-status]').forEach((e) => (e.dataset.state = s.state));
       put('[data-why]', why);
@@ -111,7 +111,7 @@ const schema = {
         if (day.value > day.max) { out.replaceChildren(el('p', te ? 'ఇది చాలా దూరంలో ఉంది. దగ్గరి తేదీని ఎంచుకోండి.' : 'That is too far ahead to say. Choose a nearer date.')); return; }
         const up = festivals.brahmotsavam.upcoming, v = day.value;
         const f = !up || v > up.end ? 'none' : v >= up.start ? 'on' : 'set';
-        const c = dayCard(dayPlan(hours, v), te, v, f, festivals.rathaSaptami), dl = el('dl'), ul = el('ul');
+        const c = dayCard(dayPlan(hours, v), te, v, f, festivals.rathaSaptami, up?.end), dl = el('dl'), ul = el('ul');
         c.rows.forEach(([a, b]) => dl.append(el('dt', a), el('dd', b)));
         c.notes.forEach((t) => ul.append(el('li', t)));
         out.replaceChildren(el('h3', c.title), dl, ul);

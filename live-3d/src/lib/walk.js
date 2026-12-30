@@ -11,7 +11,7 @@ const SKY = [
 // The loading screen: real progress. Four fifths is what has arrived from the network, one fifth is getting the scenes ready to draw. It leaves when every scene can be drawn, when loading fails, or when someone chooses not to wait.
 function open(lift) {
   const box = document.getElementById('load'), none = { got() {}, step() {}, done() {} }; clearTimeout(window.lampOut); if (!box || !root.classList.contains('opening')) return none;
-  const all = JSON.parse(box.dataset.sizes), have = {}, bar = box.querySelector('[role=progressbar]'), num = box.querySelector('.pc'), enter = box.querySelector('.enter'), began = performance.now(), least = window.lampFirst ? 1800 : 0; let made = 0, shown = 0, full = false, gone = false, prev = began, said = -1;
+  const all = JSON.parse(box.dataset.sizes), have = {}, bar = box.querySelector('[role=progressbar]'), num = box.querySelector('.pc'), enter = box.querySelector('.enter'), began = performance.now(), least = window.lampFirst ? 1800 : 0; let made = 0, shown = 0, full = false, gone = false, prev = began, said = -1, heard = 0, at = began;
   const rest = [...document.querySelectorAll('body > .skip, .site > header, .site > footer, #main > *, #walk > *')].filter((e) => e !== box && !e.contains(box)); rest.forEach((e) => (e.inert = true));
   const goal = () => { if (full) return 1; const names = Object.keys(have), lite = names.some((n) => n.endsWith('-phone')) ? '-phone' : '', want = ['temple' + lite, 'chariot' + lite, 'town'], sum = want.reduce((q, n) => q + all[n], 0); return .02 + .78 * want.reduce((q, n) => q + Math.min(all[n], have[n] || 0), 0) / sum + .19 * made; };
   function leave() { if (gone) return; gone = true; removeEventListener('pageshow', back); rest.forEach((e) => (e.inert = false)); root.classList.add('ready', 'entering'); measureLater(); lift(); setTimeout(() => root.classList.remove('opening', 'ready'), 950); setTimeout(() => root.classList.remove('entering'), 3000); }
@@ -20,6 +20,7 @@ function open(lift) {
     if (gone) return; const now = performance.now(), h = Math.min(100, now - prev) / 1000; prev = now; shown = Math.min(goal(), shown + Math.max(.12, (goal() - shown) * 5) * h * (full ? 2.5 : 1)); if (full && document.hidden) shown = 1;
     const n = Math.floor(shown * 100); box.style.setProperty('--open', `${(shown * 108).toFixed(1)}%`); if (n !== said) { said = n; num.textContent = n; bar.setAttribute('aria-valuenow', n); }
     if (enter.hidden && now - began > 6000) enter.hidden = false;
+    if (goal() !== heard) { heard = goal(); at = now; } if (now - at > 20000) return leave();      // nothing has arrived for 20 seconds: let people in
     if (full && shown >= 1 && now - began > least) return leave(); document.hidden ? setTimeout(tick, 200) : requestAnimationFrame(tick);
   })();
   enter.addEventListener('click', leave);
@@ -28,13 +29,15 @@ function open(lift) {
 
 async function run() {
   const $ = (q) => walk.querySelector(q), film = $('.film'), chapters = [...walk.querySelectorAll('.ch')], rail = $('.rail'), num = $('.num'), come = document.getElementById('visit'), sky = $('.sky'), mandala = $('.mandala'), word = $('.word'), veil = $('.veil'), shade = $('.shade'), poster = $('.poster');
-  const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; let live = null, whole = false, vw, vh, tall, marks, end, cur, dirty = true, visible = true, top = 0;
+  const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; let live = null, whole = false, dead = false, fell = 0, vw, vh, tall, marks, end, cur, dirty = true, visible = true, top = 0;
 
   // sharpness: start modestly, go one step up only while the screen's own pace is kept, and never retry a step that failed
   const most = Math.min(devicePixelRatio || 1, phone ? 1.5 : 2), STEPS = [1, 1.25, 1.5, 1.75, 2].filter((q) => q < most).concat(most); let step = STEPS.findIndex((q) => q >= Math.min(most, phone ? 1 : 1.5)), roof = STEPS.length - 1, times = [], pace = 1e9, skip = 20;
   function govern(dt) {
-    if (skip-- > 0) return; times.push(dt); if (times.length < 45) return; const p = times.sort((a, b) => a - b)[33]; times = []; pace = Math.min(pace, p);
-    if (p > Math.max(pace * 1.15, 9) && step) { roof = --step; skip = 30; fit(); } else if (step < roof) { step++; skip = 30; fit(); }
+    if (skip-- > 0) return; times.push(dt); if (times.length < 45) return; const p = times.sort((a, b) => a - b)[33]; times = [];
+    if (fell) { const no = p > fell * .92; fell = 0; if (no) { pace = p; roof = STEPS.length - 1; step++; skip = 30; fit(); return; } }      // fewer dots did not help: the screen itself is slower now, so accept its pace
+    pace = Math.min(pace, p);
+    if (p > Math.max(pace * 1.15, 9) && step) { fell = p; roof = --step; skip = 30; fit(); } else if (step < roof) { step++; skip = 30; fit(); }
   }
   const fit = () => { live?.size(vw, vh, STEPS[step], tall); dirty = true; };
   function measure() {
@@ -50,6 +53,7 @@ async function run() {
   let before = {}, held = -1;
   const put = (key, v, f) => { if (before[key] !== v) { before[key] = v; f(v); } };                                 // touch the page only when something changed
   function draw(s) {
+    if (dead) return;
     const p = part(s);
     if (live && (whole || p === 'cut')) { live.draw(s); if (held !== -2) { held = -2; film.style.visibility = ''; poster.style.visibility = 'hidden'; } }
     else { const i = clamp(Math.round(s), 0, 5); if (held !== i) { held = i; film.style.visibility = 'hidden'; poster.style.visibility = ''; poster.firstElementChild.srcset = `${walk.dataset.src}tall/still-${i}.webp`; poster.lastElementChild.src = `${walk.dataset.src}wide/still-${i}.webp`; poster.classList.toggle('fill', i > 2); } }      // until that scene is ready: its still picture
@@ -71,13 +75,19 @@ async function run() {
   }
   measure(); cur = Math.min(place(), 5.5 - 1e-4); addEventListener('resize', measure); document.fonts?.ready.then(measure);
   new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: '200px' }).observe(walk);
-  walk.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); const i = chapters.findIndex((c) => `#${c.id}` === a.getAttribute('href')); scrollTo({ top: i < 0 ? come.offsetTop + walk.offsetTop : walk.offsetTop + marks[i], behavior: 'smooth' }); if (i < 0) { come.tabIndex = -1; come.focus({ preventScroll: true }); } });
+  walk.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); const i = chapters.findIndex((c) => `#${c.id}` === a.getAttribute('href')); scrollTo({ top: walk.offsetTop + (i < 0 ? come.offsetTop : dead ? chapters[i].offsetTop : marks[i]), behavior: calmNow() ? 'auto' : 'smooth' }); if (i < 0) { come.tabIndex = -1; come.focus({ preventScroll: true }); } });
   // keyboard: when focus lands on a link inside a hidden chapter, bring that chapter up
-  walk.addEventListener('focusin', (e) => { const i = chapters.indexOf(e.target.closest('.ch')); if (i > 0 && Math.abs(place() - i) > .25) scrollTo({ top: walk.offsetTop + marks[i], behavior: 'auto' }); });
+  walk.addEventListener('focusin', (e) => { if (dead) return; const i = chapters.indexOf(e.target.closest('.ch')); if (i > 0 && Math.abs(place() - i) > .25) scrollTo({ top: walk.offsetTop + marks[i], behavior: 'auto' }); });
+  // the 3D stopped or never came: back to the plain page, every chapter with its own picture and its words showing, at the same place in the story
+  function fallBack() {
+    if (dead) return; const at = clamp(Math.round(place()), 0, 5), past = scrollY > end; dead = true; live = null; start = 0; root.classList.remove('live'); body.classList.remove('ink', 'past'); rail.hidden = false;
+    [film, poster, sky, mandala, word, veil, shade, ...chapters.map((c) => c.querySelector('.hold'))].forEach((e) => e.removeAttribute('style')); poster.classList.remove('fill'); poster.firstElementChild.srcset = `${walk.dataset.src}tall/still-0.webp`; poster.lastElementChild.src = `${walk.dataset.src}wide/still-0.webp`;
+    if (!past && at) scrollTo({ top: walk.offsetTop + chapters[at].offsetTop, behavior: 'instant' }); opening.done();
+  }
   const opening = open(() => { if (cur < .6 && live) { live.back(.2); draw(cur); start = performance.now(); } });
   let prev = 0, speed = 0, busy = false;
   function loop(now = 0) {
-    const dt = now - prev; prev = now; if (!root.classList.contains('live')) { body.classList.remove('ink', 'past'); return; }
+    const dt = now - prev; prev = now; if (dead) return;
     if (visible) {
       const to = Math.min(place(), 5.5 - 1e-4), moved = drifting(now) || to !== cur || dirty || scrollY > end !== (before.past ?? false);
       if (to !== cur) {                                                       // a soft spring: the speed itself changes smoothly, so wheel clicks and slow scrolling both come out as one glide
@@ -92,9 +102,9 @@ async function run() {
   loop();
   // the loading screen is up; fetch three.js and the models side by side
   try {
-    const { makeLive } = await import('./live.js'), l = await makeLive(film, walk.dataset.base, { phone, got: opening.got, step: opening.step, lost: () => { root.classList.remove('live'); opening.done(); } }); if (import.meta.env.DEV || location.hash === '#probe') window.temple = l;
-    l.size(vw, vh, STEPS[step], tall); live = l; dirty = true; await l.rest(); whole = true; dirty = true; root.dataset.live = 'ready'; draw(cur); await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 300); }); opening.done();
-  } catch (e) { console.error(e); live = null; root.classList.remove('live'); opening.done(); }                                        // the still pictures take over
+    const { makeLive } = await import('./live.js'), l = await makeLive(film, walk.dataset.base, { phone, got: opening.got, step: opening.step, lost: fallBack }); if (import.meta.env.DEV || location.hash === '#probe') window.temple = l;
+    if (dead) return; l.size(vw, vh, STEPS[step], tall); live = l; dirty = true; await l.rest(); if (dead) return; whole = true; dirty = true; root.dataset.live = 'ready'; draw(cur); await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 300); }); opening.done();
+  } catch (e) { console.error(e); fallBack(); }                                        // the still pictures take over
 }
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
+const calmNow = () => matchMedia('(prefers-reduced-motion: reduce)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
 if (walk && !calm && document.createElement('canvas').getContext('webgl2')) { root.classList.add('live'); run(); }

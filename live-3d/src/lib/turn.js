@@ -1,8 +1,8 @@
 // Turns the chariot with the scroll, by dragging, or with the two buttons. The 3D parts load only when it is nearly on screen; until then, and if they cannot run, the still picture shows.
 const box = document.querySelector('[data-turn]'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 if (box && !navigator.connection?.saveData && document.createElement('canvas').getContext('webgl2')) {
-  const cv = box.querySelector('canvas'), phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; let car = null, on = false, seen = false, awake = false, fresh = false, prev = 0, top = 0, tall = 1, hand = 0, cur = null, speed = 0, held = null, fling = 0;
-  const clamp = (x) => Math.min(1, Math.max(0, x)), scroll = () => (calm.matches ? 25 : 40 - 50 * clamp(((innerHeight - top + scrollY) / (innerHeight + tall) - .12) / .76)), stop = () => { car = null; box.classList.remove('on'); };
+  const cv = box.querySelector('canvas'), phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; let car = null, dead = false, on = false, seen = false, awake = false, fresh = false, prev = 0, top = 0, tall = 1, hand = 0, cur = null, speed = 0, held = null, fling = 0;
+  const clamp = (x) => Math.min(1, Math.max(0, x)), scroll = () => (calm.matches ? 25 : 40 - 50 * clamp(((innerHeight - top + scrollY) / (innerHeight + tall) - .12) / .76)), stop = () => { dead = true; car = null; box.classList.remove('on'); };
   function fit() { top = box.getBoundingClientRect().top + scrollY; tall = box.offsetHeight; if (car) { car.size(Math.min(phone ? 720 : 1300, box.clientWidth * Math.min(phone ? 1.75 : 2, devicePixelRatio || 1))); fresh = true; } wake(); }
   function frame(now) {
     if (!car || !on) { awake = false; return; }
@@ -13,7 +13,7 @@ if (box && !navigator.connection?.saveData && document.createElement('canvas').g
     if (cur !== goal || fling || held) requestAnimationFrame(frame); else awake = false;
   }
   function wake() { if (car && on && !awake) { awake = true; prev = performance.now(); requestAnimationFrame(frame); } }
-  async function load() { try { const { makeCar } = await import('./car.js'); car = await makeCar(cv, box.dataset.turn, { phone, lost: stop }); fresh = true; fit(); } catch (e) { console.error(e); stop(); } }
+  async function load() { try { const { makeCar } = await import('./car.js'); const c = await makeCar(cv, box.dataset.turn, { phone, lost: stop }); if (dead) return; car = c; fresh = true; fit(); } catch (e) { console.error(e); stop(); } }
   new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !seen) { seen = true; load(); } wake(); }, { rootMargin: '80% 0px' }).observe(box);
   // dragging: sideways turns it; up and down still scrolls the page on a phone
   const swing = () => 220 / box.clientWidth;
