@@ -2,7 +2,7 @@
 // Run after render-walk.sh:  node flow.mjs FOLDER   ->  FOLDER/flow/{wide,tall}.bin   (scripts/frames.mjs then copies them to the site)
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { GRID } from '../../../site/src/lib/film.js';
+const GRID = { wide: [25, 15], tall: [13, 27], car: [27, 31] };      // the same grid as film.js in the picture version
 const CAR = [1040, 1220, 64, 40, -10];                                                                         // width, height, pictures, first and last angle: the same as in render-walk.sh
 const dir = `${process.argv[2]}/flow`, only = process.argv[3]; mkdirSync(dir, { recursive: true });
 const B = '/Applications/Blender.app/Contents/MacOS/Blender', PARTS = ['cut', 'day', 'hall', 'night'];       // same order as PART in walk.js

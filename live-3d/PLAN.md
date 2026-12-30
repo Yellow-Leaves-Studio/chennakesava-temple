@@ -1,6 +1,6 @@
 # Live 3D walk: approach
 
-The chosen version of the site, and the one `deploy.yml` publishes. three.js draws the Blender model live on Home and the silver chariot on Festivals. `site/` (the picture version) is kept as a backup.
+The chosen version of the site, and the one `deploy.yml` publishes. three.js draws the Blender model live on Home and the silver chariot on Festivals. The earlier picture version, `site/`, was removed; it is in git history.
 
 ## What the research says, and what we do
 
