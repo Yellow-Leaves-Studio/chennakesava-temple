@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import { link } from '../lib/site.js';
+---
+<Base page="" te={false} title="Page not found | Chennakesava Swamy Temple" description="This page does not exist.">
+  <div class="band"><div class="w"><h1>Page not found</h1><p class="lead">This page has moved or never existed.</p></div></div>
+  <div class="w body"><div class="stack"><p><a class="btn" href={link('visit')}>See today’s hours</a></p>
+  <p lang="te"><a class="go" href={link('', true)}>తెలుగు హోమ్ పేజీ</a></p></div></div>
+</Base>

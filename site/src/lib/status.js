@@ -1,83 +1,69 @@
-// Is the temple open right now?
-//
-// Two things this must get right:
-//  1. Always answer in temple-local time. A devotee in New Jersey checking at midnight
-//     wants Markapur's clock, not their own.
-//  2. Fail toward "closed". Published hours are the intersection of every source (the
-//     earliest closing anyone reports), so this can say "closed" while the temple is
-//     open, but never the reverse. Nobody drives to a shut temple because of us.
-
+// Is the temple open? Always answered in India time, whatever clock the visitor has.
+// The rule that matters: never say "open" unless every source agrees.
+const ZONE = 'Asia/Kolkata';
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const SOON = 30;
 
-const toMinutes = (hhmm) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  return h * 60 + m;
-};
+const mins = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
 
-/** Wall-clock weekday, date and minute-of-day in the given zone, for any instant. */
-export function zonedParts(instant, timeZone) {
-  const parts = Object.fromEntries(
+export function indiaNow(instant = new Date()) {
+  const p = Object.fromEntries(
     new Intl.DateTimeFormat('en-GB', {
-      timeZone,
-      weekday: 'long',
-      year: 'numeric', month: '2-digit', day: '2-digit',
+      timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', hour12: false,
-    })
-      .formatToParts(instant)
-      .map((p) => [p.type, p.value]),
+    }).formatToParts(instant).map((x) => [x.type, x.value]),
   );
-  // some engines render midnight as hour "24"
-  const hour = Number(parts.hour) % 24;
-  return {
-    weekday: parts.weekday.toLowerCase(),
-    date: `${parts.year}-${parts.month}-${parts.day}`,
-    minutes: hour * 60 + Number(parts.minute),
-  };
+  // some browsers write midnight as 24
+  return { date: `${p.year}-${p.month}-${p.day}`, minutes: (+p.hour % 24) * 60 + +p.minute };
 }
 
-/** Next calendar date, as YYYY-MM-DD. Pure string arithmetic in UTC, so no zone drift. */
-export function nextDate(isoDate) {
-  const d = new Date(`${isoDate}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
+export function addDays(date, n) {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
 
-/** Hours that apply on a given date: an override if one exists, else the weekly schedule. */
-function hoursFor(timings, date, weekday) {
-  const override = (timings.overrides || []).find((o) => o.date === date);
-  return override
-    ? { hours: override.hours, note: override.note || null }
-    : { hours: timings.regular[weekday] || [], note: null };
+export const weekday = (date) => DAYS[new Date(`${date}T00:00:00Z`).getUTCDay()];
+
+/** The slots for one date, and the special-day entry if there is one. */
+export function dayPlan(hours, date) {
+  const special = hours.special.find((s) => s.date === date) || null;
+  return { slots: special ? special.slots : hours.weekly[weekday(date)], special };
 }
 
 /**
- * @returns {{open: boolean, until: string|null, note: string|null, nextDay: boolean}}
- *   `until` is when it closes (if open) or next opens (if closed); null if never.
+ * state: open | soon (closing within 30 minutes) | unsure | closed
+ * until: when it closes, or when it is next surely open (null if not within two weeks)
+ * inDays: 0 when `until` is today, 1 for tomorrow, and so on
  */
-export function status(timings, instant = new Date()) {
-  const { weekday, date, minutes } = zonedParts(instant, timings.timezone);
-  const { hours, note } = hoursFor(timings, date, weekday);
+export function status(hours, instant = new Date()) {
+  const { date, minutes } = indiaNow(instant);
+  const { slots, special } = dayPlan(hours, date);
+  const now = slots.find((s) => minutes >= mins(s.open) && minutes < mins(s.close));
 
-  for (const slot of hours) {
-    if (minutes >= toMinutes(slot.open) && minutes < toMinutes(slot.close)) {
-      return { open: true, until: slot.close, note, nextDay: false };
-    }
+  if (now?.sure) {
+    // two sure slots that touch are one opening
+    let close = now.close;
+    for (let s; (s = slots.find((x) => x.sure && x.open === close)); ) close = s.close;
+    return { state: mins(close) - minutes <= SOON ? 'soon' : 'open', until: close, inDays: 0, special };
   }
-
-  const laterToday = hours.map((s) => s.open).find((t) => toMinutes(t) > minutes);
-  if (laterToday) return { open: false, until: laterToday, note, nextDay: false };
-
-  // nothing left today, so take the first opening tomorrow, honouring tomorrow's override
-  const tomorrow = nextDate(date);
-  const tomorrowWeekday = DAYS[(DAYS.indexOf(weekday) + 1) % 7];
-  const next = hoursFor(timings, tomorrow, tomorrowWeekday).hours[0];
-  return { open: false, until: next ? next.open : null, note, nextDay: true };
+  for (let i = 0; i < 15; i++) {
+    const next = dayPlan(hours, addDays(date, i)).slots.find((s) => s.sure && (i > 0 || mins(s.open) > minutes));
+    if (next) return { state: now ? 'unsure' : 'closed', until: next.open, inDays: i, date: addDays(date, i), special };
+  }
+  return { state: now ? 'unsure' : 'closed', until: null, inDays: 0, special };
 }
 
-/** "6:00 AM" from "06:00". Devotees read 12-hour time here. */
-export function display(hhmm) {
-  const [h, m] = hhmm.split(':').map(Number);
-  const suffix = h < 12 ? 'AM' : 'PM';
-  const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return `${hour12}:${String(m).padStart(2, '0')} ${suffix}`;
+/** none: no announced date, or it has passed. set: dates ahead. on: happening today. */
+export function festivalState(upcoming, instant = new Date()) {
+  if (!upcoming) return 'none';
+  const { date } = indiaNow(instant);
+  if (date > upcoming.end) return 'none';
+  return date < upcoming.start ? 'set' : 'on';
+}
+
+/** Dhanurmasam follows the sun. Its first and last day can shift, so the edges are left out. */
+export function isDhanurmasam(instant = new Date()) {
+  const md = indiaNow(instant).date.slice(5);
+  return md >= '12-17' || md <= '01-13';
 }

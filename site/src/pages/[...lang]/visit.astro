@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import Today from '../../components/Today.astro';
+import Pic from '../../components/Pic.astro';
+import gateway from '../../assets/gateway.jpg';
+import hours from '../../data/hours.json';
+import facts from '../../data/visit.json';
+import { longDate } from '../../lib/words.js';
+import { langs, MAP } from '../../lib/site.js';
+export const getStaticPaths = langs;
+const te = Astro.params.lang === 'te';
+const L = (en, t) => (te ? t : en);
+const checked = longDate(hours.checkedOn, te, { day: 'numeric', month: 'long', year: 'numeric' });
+const cols = [L('Day', 'రోజు'), L('Morning', 'ఉదయం'), L('12:00 to 5:00 PM', '12:00 – 5:00'), L('Evening', 'సాయంత్రం')];
+const rows = [
+  [L('Sunday to Friday', 'ఆదివారం – శుక్రవారం'), '6:00 – 12:00', L('May be closed: sources disagree, so avoid these hours', 'మూసి ఉండవచ్చు: వివరాల్లో తేడా ఉంది'), '5:00 – 8:30'],
+  [L('Saturday', 'శనివారం'), '6:00 – 12:00', L('Closed', 'మూసి ఉంటుంది'), '5:00 – 8:30'],
+];
+const parts = [[L('Before you go', 'వచ్చే ముందు'), facts.before, ''], [L('For elders and wheelchair users', 'వృద్ధులు, వీల్‌చైర్ వాడేవారికి'), facts.access, L('On festival days expect crowds and a slow walk.', 'పండుగ రోజుల్లో రద్దీ ఎక్కువగా ఉంటుంది.')]]
+  .map(([title, list, extra]) => ({ title, extra, known: list.filter((f) => f.fact), names: list.filter((f) => !f.fact).map((f) => L(f.en.toLowerCase(), f.te)).join(', ') }));
+---
+<Base page="visit" te={te} title={L('Visit: hours and directions | Chennakesava Swamy Temple', 'సందర్శన: సమయాలు, దారి | చెన్నకేశవ స్వామి ఆలయం')}
+  description={L('Opening hours for today and any other day, directions, and what to know before visiting Chennakesava Swamy Temple, Markapuram.', 'మార్కాపురం చెన్నకేశవ స్వామి ఆలయం: ఈ రోజు సమయాలు, దారి, వచ్చే ముందు తెలుసుకోవలసినవి.')}>
+  <div class="band"><div class="w">
+    <div><h1>{L('Visit', 'సందర్శన')}</h1><p>{L('Clock Tower Circle, Markapuram', 'క్లాక్ టవర్ సర్కిల్, మార్కాపురం')}</p></div>
+    <div class="fact"><Today te={te} /></div>
+  </div></div>
+  <div class="w body">
+    <section class="sec">
+      <h2>{L('Opening hours', 'దర్శన సమయాలు')}</h2>
+      <div class="stack">
+        <table class="stk"><thead><tr>{cols.map((c) => <th scope="col">{c}</th>)}</tr></thead><tbody>{rows.map((r) => <tr>{r.map((c, i) => <td data-l={cols[i]}><span class={i % 2 ? 'num' : ''}>{c}</span></td>)}</tr>)}</tbody></table>
+        <p class="sm mute">{L(`India time. ${hours.confirmedByTemple ? 'Confirmed by the temple' : 'Collected from public sources'} on ${checked}.`, `భారత కాలమానం. ${hours.confirmedByTemple ? 'ఆలయం ధృవీకరించింది' : 'ప్రజా వనరుల నుంచి సేకరించినవి'}: ${checked}.`)}{' '}
+          {!hours.confirmedByTemple && L('Not confirmed by the temple.', 'ఆలయం ధృవీకరించలేదు.')}</p>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>{L('Check your day', 'మీరు వచ్చే రోజు చూడండి')}</h2>
+      <div class="card two">
+        <div><label for="day">{L('Day of your visit', 'మీరు వచ్చే రోజు')}</label><input type="date" id="day" /></div>
+        <p id="day-out" aria-live="polite">{L('Choose a day and its hours appear here.', 'రోజును ఎంచుకోండి, సమయాలు ఇక్కడ కనిపిస్తాయి.')}</p>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>{L('Getting here', 'ఎలా చేరుకోవాలి')}</h2>
+      <div class="two">
+        <div class="stack">
+          <p>{L('Clock Tower Circle, Markapuram, Andhra Pradesh 523316', 'క్లాక్ టవర్ సర్కిల్, మార్కాపురం, ఆంధ్రప్రదేశ్ 523316')}</p>
+          <p><a class="btn" href={MAP}>{L('Get directions', 'దారి చూడండి')}</a></p>
+          <table><tbody>
+            <tr><th scope="row">{L('Bus stand', 'బస్టాండ్')}</th><td>{L('Short auto ride or walk', 'ఆటోలో లేదా నడిచి')}</td></tr>
+            <tr><th scope="row">{L('Markapur Road station', 'మార్కాపూర్ రోడ్ స్టేషన్')}</th><td>{L('About 5 km, not confirmed', 'సుమారు 5 కి.మీ, ధృవీకరించలేదు')}</td></tr>
+            <tr><th scope="row">{L('Ongole', 'ఒంగోలు')}</th><td>{L('94 km by road', 'రోడ్డు మార్గం 94 కి.మీ')}</td></tr>
+          </tbody></table>
+        </div>
+        <Pic src={gateway} alt={L('The temple gateway, with mint green walls and a red board above', 'ఆలయ ద్వారం, పైన ఎర్ర బోర్డు')} caption={L('Look for this gateway. The red board carries the temple’s name.', 'ఈ ద్వారం గుర్తుపెట్టుకోండి. ఎర్ర బోర్డుపై ఆలయం పేరు ఉంటుంది.')} />
+      </div>
+    </section>
+    {parts.map(({ title, extra, known, names }) => <section class="sec">
+      <h2>{title}</h2>
+      <div class="stack">
+        {known.length > 0 && <table><tbody>{known.map((f) => <tr><th scope="row">{L(f.en, f.te)}</th><td>{L(f.fact.en, f.fact.te)}</td></tr>)}</tbody></table>}
+        {names && <p class="note">{L(`Not confirmed yet: ${names}. ${extra}`, `ఇంకా ధృవీకరించలేదు: ${names}. ${extra}`)}</p>}
+      </div>
+    </section>)}
+  </div>
+</Base>

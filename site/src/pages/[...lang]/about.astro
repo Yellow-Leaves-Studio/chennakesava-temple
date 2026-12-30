@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import site from '../../data/site.json';
+import { langs, PHOTO } from '../../lib/site.js';
+export const getStaticPaths = langs;
+const te = Astro.params.lang === 'te';
+const c = site.contact;
+---
+<Base page="about" te={te} title="About this site | Chennakesava Swamy Temple, Markapuram" description="Who made this website, where its facts come from, and what it does not do.">
+  <div lang="en">
+    <div class="band"><div class="w">
+      <h1>About this site</h1>
+      <p class="lead">Made by devotees. It is not the official site of the temple or of any government body.</p>
+    </div></div>
+    <div class="w body">
+      {te && <p class="note" lang="te">ఈ పేజీ ప్రస్తుతం ఆంగ్లంలో మాత్రమే ఉంది.</p>}
+      <section class="sec"><h2>Where the facts come from</h2><div class="stack"><p>Public sources. Where they disagree, we say so. Anything the temple has not confirmed is marked.</p>
+        <ul class="src">
+          <li><a href="https://www.etvbharat.com/te/spiritual/markapuram-chennakesava-swamy-brahmotsavam-garuda-seva-details-ten26040803555">ETV Bharat, April 2026</a>: Brahmotsavam and the tower</li>
+          <li><a href="https://www.hmtvlive.com/telugu-news/kurnool/chennakesava-temple-ready-for-mukkoti-ekadashi-in-markapuram-227734">HMTV, December 2026</a>: Mukkoti Ekadashi</li>
+          <li><a href="https://utkrshtabharat.blogspot.com/2025/04/chennakesava-temple-markapur.html">A visitor’s account, 2025</a>: midday closing</li>
+          <li>South Indian Inscriptions, volume 16: the wall records</li>
+        </ul></div></section>
+      <section class="sec"><h2>What we do not do</h2><p>We take no donations and no bookings. Anyone asking for money in this site’s name is not us.</p></section>
+      <section class="sec"><h2>The photos</h2><p>All from one street photo taken by Ramireddy. We removed the electric wires and the background, and brightened the colours. Where a wire crossed the tower, that part was filled in from the stone beside it or the matching side. <a href={PHOTO}>See the original on Wikimedia Commons</a>.</p></section>
+      {c && <section class="sec"><h2>Report a mistake</h2><p><a href={c.includes('@') ? `mailto:${c}` : c}>{c}</a></p></section>}
+    </div>
+  </div>
+</Base>

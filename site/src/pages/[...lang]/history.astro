@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import stone from '../../assets/stone.jpg';
+import Tower from '../../components/Tower.astro';
+import { langs } from '../../lib/site.js';
+export const getStaticPaths = langs;
+const te = Astro.params.lang === 'te';
+const jump = [['milkmaid', 'The milkmaid'], ['kesi', 'The demon Kesi'], ['tower', 'The tower'], ['inscriptions', 'The inscriptions'], ['sunlight', 'The winter sunlight']];
+---
+<Base page="history" te={te} title="History | Chennakesava Swamy Temple, Markapuram"
+  description="The milkmaid Marika, the demon Kesi, the nine-storey tower, the 16th-century inscriptions and the winter sunlight at Markapuram’s temple.">
+  <div lang="en">
+    <div class="band tall"><div class="w">
+      <div class="tx"><h1>History</h1><p>A milkmaid, a demon, nine storeys and nine inscriptions</p></div>
+      <Tower alt="The top storeys of the temple tower, crowned with copper pots" sizes="500px" />
+    </div></div>
+    <div class="w body">
+      <div class="stack">
+        {te && <p class="note" lang="te">ఈ పేజీ ప్రస్తుతం ఆంగ్లంలో మాత్రమే ఉంది. తెలుగు త్వరలో.</p>}
+        <nav class="jump" aria-label="On this page">{jump.map(([id, t]) => <a href={`#${id}`}>{t}</a>)}</nav>
+      </div>
+      <section class="sec" id="milkmaid"><h2>The milkmaid who named the town</h2><p class="lead">Marika offered milk to Vishnu and was blessed with a son. She built a small temple in thanks. The town around it became Marikapuram, then Markapuram.</p></section>
+      <section class="sec" id="kesi"><h2>The demon Kesi</h2><p>In the temple’s legend, Kesi troubled the sages who prayed beside the Gundlakamma river. Vishnu sent the serpent Adisesha to kill him, then stayed here at the sage Markandeya’s request.</p></section>
+      <section class="sec" id="tower"><h2>The tower</h2><div class="pair">
+        <div class="stack"><p>Nine storeys, reported as 135 feet tall. The carved stone at the bottom is older than the painted storeys above it.</p>
+          <h3>When was the upper part built?</h3>
+          <table><tbody>
+            <tr><th scope="row">1837</th><td>Several temple websites</td></tr>
+            <tr><th scope="row">1929</th><td>By a devotee named Lingaraju, says <a href="https://www.etvbharat.com/te/spiritual/markapuram-chennakesava-swamy-brahmotsavam-garuda-seva-details-ten26040803555">ETV Bharat, 2026</a></td></tr>
+          </tbody></table><p class="sm mute">We do not know which is right.</p></div>
+        <Pic src={stone} alt="Weathered stone carvings of pillars and small figures" caption="The old carved stone at the base" sizes="(max-width: 860px) 100vw, 340px" />
+      </div></section>
+      <section class="sec" id="inscriptions"><h2>What people wrote on the walls</h2><div class="stack"><p>Nine records from 1533 to 1569 have been published. Some of what they gave the temple:</p>
+        <table><tbody><tr><th scope="row">1533</th><td>The tolls and income of two villages</td></tr><tr><th scope="row">1552</th><td>Ten villages in one grant, at a lunar eclipse</td></tr><tr><th scope="row">1554</th><td>A village, to pay for the twelve sankrantis, the days the sun enters a new sign</td></tr></tbody></table>
+        <p class="sm mute">South Indian Inscriptions, volume 16.</p></div></section>
+      <section class="sec" id="sunlight"><h2>The winter sunlight</h2><p class="lead">For about twenty minutes at dawn, sunlight reaches the deity. Published dates differ, and all of them include 23 December to 3 January.</p></section>
+    </div>
+  </div>
+</Base>

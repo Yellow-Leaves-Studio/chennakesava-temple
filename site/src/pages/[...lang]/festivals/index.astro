@@ -1,0 +1,37 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Next from '../../../components/Next.astro';
+import festivals from '../../../data/festivals.json';
+import { festivalState } from '../../../lib/status.js';
+import { longDate } from '../../../lib/words.js';
+import { link, langs } from '../../../lib/site.js';
+export const getStaticPaths = langs;
+const te = Astro.params.lang === 'te';
+const L = (en, t) => (te ? t : en);
+const up = festivals.brahmotsavam.upcoming, now = festivalState(up);
+const d = (x) => longDate(x, te, { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base page="festivals" te={te} title={L('Festivals | Chennakesava Swamy Temple, Markapuram', 'పండుగలు | చెన్నకేశవ స్వామి ఆలయం, మార్కాపురం')}
+  description={L('Rathotsavam, Brahmotsavam, Dhanurmasam and Mukkoti Ekadashi at Chennakesava Swamy Temple, Markapuram.', 'మార్కాపురం చెన్నకేశవ స్వామి ఆలయంలో రథోత్సవం, బ్రహ్మోత్సవాలు, ధనుర్మాసం, ముక్కోటి ఏకాదశి.')}>
+  <div class="band"><div class="w">
+    <div><h1>{L('Festivals', 'పండుగలు')}</h1><p>{L('Most dates follow the moon and change each year.', 'చాలా తేదీలు చాంద్రమానం ప్రకారం ప్రతి ఏడాది మారతాయి.')}</p></div>
+    <div class="fact"><Next te={te} /></div>
+  </div></div>
+  <div class="w body"><div>
+    <section class="fest">
+      <div><p class="key">{L('December to January', 'డిసెంబర్ – జనవరి')}</p><p><span class="on" data-dhanur hidden>{L('On now', 'ఇప్పుడు')}</span></p></div>
+      <div><h2>{L('Dhanurmasam', 'ధనుర్మాసం')}</h2><p>{L('A month of worship before dawn, from mid-December to mid-January, with the swing seva: the deities are seated on a decorated swing.', 'డిసెంబర్ మధ్య నుంచి జనవరి మధ్య వరకు తెల్లవారుజామున పూజలు, ఉయ్యాల సేవ.')}</p></div>
+    </section>
+    <section class="fest">
+      <div><p class="key">{L('December or January', 'డిసెంబర్ లేదా జనవరి')}</p></div>
+      <div><h2>{L('Mukkoti Ekadashi', 'ముక్కోటి ఏకాదశి')}</h2><p>{L('Darshan through the north gate, from before dawn.', 'తెల్లవారుజాము నుంచి ఉత్తర ద్వార దర్శనం.')}</p></div>
+    </section>
+    <section class="fest">
+      <div><p class="key">{L('Usually April', 'సాధారణంగా ఏప్రిల్')}</p>
+        <p data-fest="none" hidden={now !== 'none'}>{L('Date not announced yet', 'తేదీ ఇంకా ప్రకటించలేదు')}</p>
+        {up && ['set', 'on'].map((x) => <p data-fest={x} hidden={now !== x}>{d(up.start)} – {d(up.end)}</p>)}</div>
+      <div><h2>{L('Brahmotsavam', 'బ్రహ్మోత్సవాలు')}</h2><p>{L('The biggest festival of the year: many days of processions, each on a different mount. Its high point is Rathotsavam, the day of the chariot.', 'ఏడాదిలో అతి పెద్ద పండుగ: రోజుకో వాహన సేవ. వీటిలో ముఖ్యమైన రోజు రథోత్సవం.')}</p>
+        <a class="go" href={link('festivals/brahmotsavam', te)}>{L('See the Brahmotsavam programme', 'బ్రహ్మోత్సవాల కార్యక్రమం')}</a></div>
+    </section>
+  </div></div>
+</Base>

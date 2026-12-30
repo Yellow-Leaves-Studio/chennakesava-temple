@@ -1,13 +1,12 @@
 import { defineConfig } from 'astro/config';
 
-// GitHub Pages project site: served from /<repo>, so `base` must match the repo name.
-// When the temple's own domain arrives: set base to '/', update `site`, add public/CNAME.
+// Served from https://yellow-leaves-studio.github.io/chennakesava-temple/
+// On a domain of its own: change `site`, set `base` to '/', and add public/CNAME.
+const base = '/chennakesava-temple';
 export default defineConfig({
-  // Repo lives under the Yellow-Leaves-Studio org, so Pages serves it from the org's
-  // github.io host — not a personal one. Live at:
-  //   https://yellow-leaves-studio.github.io/chennakesava-temple/
   site: 'https://yellow-leaves-studio.github.io',
-  base: '/chennakesava-temple',
+  base,
   trailingSlash: 'ignore',
-  build: { inlineStylesheets: 'always' },
+  // addresses from the first version of the site, so old links still land somewhere useful
+  redirects: { '/darshan': `${base}/visit/`, '/sun-phenomenon': `${base}/history/#sunlight` },
 });

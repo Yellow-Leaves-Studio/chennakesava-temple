@@ -1,30 +1,5 @@
-import { PAGES } from '../lib/pages.js';
-
-// Hand-rolled rather than pulling in an integration: six known routes, and the only
-// tricky part is the base path, which is right here in front of us.
+import { PAGES, ENGLISH_ONLY, link } from '../lib/site.js';
 export function GET({ site }) {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  const today = new Date().toISOString().slice(0, 10);
-
-  const urls = PAGES.map(({ href }) => {
-    const path = href === '/' ? `${base}/` : `${base}${href}`;
-    return [
-      '  <url>',
-      `    <loc>${new URL(path, site).href}</loc>`,
-      `    <lastmod>${today}</lastmod>`,
-      // the home page and darshan carry the thing people actually search for
-      `    <priority>${href === '/' || href === '/darshan' ? '1.0' : '0.7'}</priority>`,
-      '  </url>',
-    ].join('\n');
-  });
-
-  const xml = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...urls,
-    '</urlset>',
-    '',
-  ].join('\n');
-
-  return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+  const urls = PAGES.flatMap((p) => (ENGLISH_ONLY.includes(p) ? [link(p)] : [link(p), link(p, true)]));
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${new URL(u, site).href}</loc></url>`).join('\n')}\n</urlset>\n`, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
 }

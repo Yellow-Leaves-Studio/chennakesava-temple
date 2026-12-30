@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import Next from '../../components/Next.astro';
+import Tower from '../../components/Tower.astro';
+import Pic from '../../components/Pic.astro';
+import Today from '../../components/Today.astro';
+import kalasas from '../../assets/kalasas.jpg';
+import vishnu from '../../assets/vishnu.jpg';
+import krishna from '../../assets/krishna.jpg';
+import { link, langs, MAP } from '../../lib/site.js';
+export const getStaticPaths = langs;
+const te = Astro.params.lang === 'te';
+const L = (en, t) => (te ? t : en);
+const pics = [
+  [kalasas, 'Nine copper kalasas, the pots that crown the tower', 'గోపురం పైన రాగి కలశాలు'],
+  [vishnu, 'Vishnu resting on the serpent, above the lowest window', 'కింది కిటికీ పైన శేషశయన విష్ణువు'],
+  [krishna, 'Krishna with a cow, near the lower right corner', 'కింద కుడివైపు, ఆవుతో కృష్ణుడు'],
+];
+---
+<Base page="" te={te} home
+  title={L('Chennakesava Swamy Temple, Markapuram: hours and festivals', 'చెన్నకేశవ స్వామి ఆలయం, మార్కాపురం: సమయాలు, పండుగలు')}
+  description={L('Is the temple open now? Hours, directions, festival dates and the story of Sri Lakshmi Chennakesava Swamy Temple in Markapuram, Andhra Pradesh.', 'మార్కాపురం శ్రీ లక్ష్మీ చెన్నకేశవ స్వామి దేవస్థానం: దర్శన సమయాలు, దారి, పండుగలు, చరిత్ర.')}>
+  <div class="strip w">
+    <div><Today te={te} /></div>
+    <div class="next"><Next te={te} /><a class="go" href={link('festivals', te)}>{L('All festivals', 'అన్ని పండుగలు')}</a></div>
+    <a class="btn" href={MAP}>{L('Get directions', 'దారి చూడండి')}</a>
+  </div>
+  <div class="band hero"><div class="w">
+    <Tower alt={L('The ivory temple tower, nine storeys covered in carved figures', 'శిల్పాలతో నిండిన తొమ్మిది అంతస్తుల ఆలయ గోపురం')} />
+    <div class="tx">
+      <div class="name"><h1>{L('Sri Lakshmi Chennakesava Swamy Temple', 'శ్రీ లక్ష్మీ చెన్నకేశవ స్వామి దేవస్థానం')}</h1>
+      <p>{L('Markapuram, Andhra Pradesh', 'మార్కాపురం, ఆంధ్రప్రదేశ్')}</p></div>
+      <div class="tale"><h2>{L('The town is named after a milkmaid', 'ఊరి పేరు వెనుక ఒక గొల్లభామ')}</h2>
+      <p>{L('Marika offered milk to Vishnu and was blessed with a son. She built a temple in thanks, and the town around it took her name.', 'మారిక విష్ణువుకు పాలు సమర్పించి కుమారుడిని పొందింది. కృతజ్ఞతగా ఆలయం కట్టింది. ఆమె పేరే ఊరికి వచ్చింది.')}</p>
+      <a class="go" href={link('history', te)}>{L('Read the history', 'చరిత్ర చదవండి')}</a></div>
+    </div>
+  </div></div>
+  <section class="w body"><div class="stack">
+    <h2>{L('What to look for on the tower', 'గోపురంపై చూడవలసినవి')}</h2>
+    <div class="three">{pics.map(([src, en, t]) => <Pic src={src} caption={L(en, t)} />)}</div>
+  </div></section>
+</Base>
