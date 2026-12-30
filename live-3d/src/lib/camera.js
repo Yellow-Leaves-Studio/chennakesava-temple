@@ -3,14 +3,14 @@
 export const SEG = {
   cut: { from: 0, to: 2.42, exp: .35, K: [
     [0, { eye: [0, 3.2, 86], at: [0, 20.6, 0], fov: 37, sh: [0, .13] }], [.45, { eye: [10, 4, 60], at: [0, 17, 0], fov: 36, sh: [.1, 0] }],
-    [1, { eye: [20, 8, 36], at: [0, 13.5, 0], fov: 40, sh: [.42, 0] }], [1.5, { eye: [23, 25, 24], at: [0, 25, 0], fov: 38, sh: [.42, 0] }],
+    [1, { eye: [20, 8, 36], at: [0, 13.5, 0], fov: 40, sh: [.42, 0], t: { eye: [27, 9, 49], at: [0, 17, 0] } }], [1.5, { eye: [23, 25, 24], at: [0, 25, 0], fov: 38, sh: [.42, 0] }],
     [2, { eye: [3.4, 41.4, 14.5], at: [0, 39.7, 0], fov: 31, sh: [.42, -.05] }], [2.42, { eye: [-6, 43.6, 14], at: [0, 39.4, 0], fov: 33, sh: [.38, -.05] }]] },
   day: { from: 2.42, to: 3.42, exp: .35, K: [
     [2.42, { eye: [-36, 27, -74], at: [-1.8, 9, -48], p: [.6, 9.3, -60], fov: 44, sh: [.04, .07] }], [3, { eye: [-29, 14, -95], at: [-3, 8.5, -52], p: [1, 9, -70], fov: 44, sh: [.02, .12] }], [3.42, { eye: [-26, 12, -94], at: [-2, 8.5, -53], p: [1, 9, -69], fov: 44, sh: [.02, .12] }]] },
   hall: { from: 3.42, to: 4.42, exp: 2.2, texp: 2.8, K: [[3.42, { eye: [0, 3.1, -36.5], at: [0, 3.5, -60], fov: 46, sh: [.24, 0], t: { eye: [1.4, 3.15, -34], at: [3.4, 3, -60], fov: 43 } }], [4.42, { eye: [0, 2.95, -44], at: [0, 3.4, -60], fov: 45, sh: [.24, 0], t: { eye: [.9, 3.05, -40], at: [2.6, 3, -60], fov: 43 } }]] },
   night: { from: 4.42, to: 5.5, exp: .4, K: [[4.42, { eye: [-20, 3.6, 46], at: [0, 17, 0], fov: 52, sh: [.38, 0], t: { eye: [-25, 4.6, 57] } }], [5, { eye: [-24, 5, 52], at: [0, 18, 0], fov: 48, sh: [.4, -.02], t: { eye: [-30, 6.2, 65] } }], [5.5, { eye: [-28, 10, 56], at: [0, 17.4, -3], fov: 46, sh: [.38, 0], t: { eye: [-35, 12, 70] } }]] },
 };
-const mix = (a, b, t) => a + (b - a) * t;
+const mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
 // One smooth line through the numbers in keys: [[place, [numbers]], ...]. It rests at the places rest() names, and never stops in between
 export function glide(keys, s, rest = Number.isInteger) {
   let i = 0; while (i < keys.length - 2 && keys[i + 1][0] <= s) i++;
@@ -22,7 +22,7 @@ export function glide(keys, s, rest = Number.isInteger) {
 function cam(K, s, tall) {
   const v = glide(K.map(([a, k]) => { const q = tall ? { ...k, ...k.t } : k; return [a, [...q.eye, ...((tall && q.p) || q.at), q.fov, ...q.sh]]; }), s);      // t, p = what phones do instead
   let fov = v[6], sh = v.slice(7);
-  if (tall) { const inside = s >= 3.42 && s < 4.42, court = s >= 2.42 && s < 3.42; sh = [0, inside ? 0 : court ? .1 : s >= 4.42 ? .28 : mix(.02, -.24, Math.min(1, s / .6))]; fov = Math.min(74, fov * (inside ? 1.35 : court ? 1.12 : s < .5 ? 1.42 : 1.5)); }
+  if (tall) { const inside = s >= 3.42 && s < 4.42, court = s >= 2.42 && s < 3.42; sh = [0, inside ? 0 : court ? .1 : s >= 4.42 ? .28 : s < 1 ? mix(.02, .18, ease(s)) : mix(.18, -.24, ease(Math.min(1, s - 1)))]; fov = Math.min(74, fov * (inside ? 1.35 : court ? 1.12 : s < 1 ? mix(1.42, 1.6, ease(s)) : s < 2.42 ? mix(1.6, 1.5, ease(Math.min(1, s - 1))) : 1.5)); }
   return { eye: v.slice(0, 3), at: v.slice(3, 6), fov, sh };
 }
 // where in the picture the subject stands, for screens narrower or wider than the picture
