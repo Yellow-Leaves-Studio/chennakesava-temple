@@ -1,6 +1,0 @@
----
-import { Image } from 'astro:assets';
-import tower from '../assets/tower.webp';
-const { alt = '', sizes = '(max-width: 860px) 380px, 540px' } = Astro.props;
----
-<div class="tw"><Image src={tower} alt={alt} widths={[400, 700, 1100]} {sizes} quality={82} loading="eager" fetchpriority="high" /></div>

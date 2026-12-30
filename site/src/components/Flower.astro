@@ -1,6 +1,0 @@
----
-// a marigold, seen from above
-const ring = (n, r, s, turn = 0) => Array.from({ length: n }, (_, i) => { const a = ((i + turn) / n) * 2 * Math.PI; return { x: 24 + r * Math.cos(a), y: 24 + r * Math.sin(a), s }; });
-const layers = [['#e08c00', ring(12, 16.5, 6.4)], ['#f8bd12', ring(11, 11.5, 5.6, .5)], ['#ffd95e', ring(8, 6, 4.4)], ['#e08c00', [{ x: 24, y: 24, s: 3.4 }]]];
----
-<svg viewBox="0 0 48 48" aria-hidden="true">{layers.map(([c, dots]) => <g fill={c}>{dots.map((d) => <circle cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={d.s} />)}</g>)}</svg>

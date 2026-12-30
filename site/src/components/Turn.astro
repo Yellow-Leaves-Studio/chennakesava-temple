@@ -1,9 +1,0 @@
----
-// The silver chariot, turning as the page scrolls. Without JavaScript, or for people who ask for less motion, it is one still picture.
-import { Image } from 'astro:assets';
-import car from '../assets/chariot.webp';
-import { base } from '../lib/site.js';
-const { alt } = Astro.props;
----
-<div class="turn" data-turn={`${base}/walk/car/`}><Image src={car} alt={alt} widths={[420, 720, 1040]} sizes="(max-width: 860px) 88vw, 560px" quality={80} /><canvas aria-hidden="true"></canvas></div>
-<script>import '../lib/turn.js';</script>
