@@ -1,0 +1,31 @@
+"""Cycles stills. Blender -b temple.blend --python render.py -- out.png view [samples] [width]"""
+import bpy, sys, math
+from mathutils import Vector
+A = sys.argv[sys.argv.index('--') + 1:]; out, view = A[0], A[1]; spp = int(A[2]) if len(A) > 2 else 32; W = int(A[3]) if len(A) > 3 else 1100
+# view: eye, look-at (x, up, towards street), lens mm, size ratio, sun direction, sun strength, sun size, sky strength, lamps
+VIEWS = {
+ 'front': ((0, 3, 74), (0, 20.5, 0), 40, .8, (-.6, .55, .7), 5, .02, .8, 0), 'angle': ((-46, 34, 52), (0, 18, 0), 45, .8, (-.7, .5, .6), 5, .02, .8, 0),
+ 'low': ((9, 2.2, 27), (-1, 17, 0), 22, 1.25, (-.6, .55, .7), 5, .02, .8, 0), 'close': ((13, 14, 25), (1.5, 15.5, 5), 45, .62, (-.7, .5, .6), 5, .02, .8, 0), 'top': ((9, 44.5, 16), (0, 40, 0), 45, .62, (-.7, .4, .6), 5, .02, .8, 0),
+ 'court': ((-24, 5, -14), (2, 6, -44), 26, .62, (-.8, .5, .35), 5, .02, .8, 0), 'shrine': ((-17, 7, -91), (0, 7.5, -73), 30, .75, (-.75, .5, -.5), 5, .02, .8, 0), 'row': ((-14.5, 1.7, -58), (-20, 5.5, -10), 24, .62, (.6, .6, .3), 5, .02, .8, 0), 'front2': ((-13, 2.2, -14), (-1, 4.2, -40), 24, .62, (.5, .6, .8), 5, .02, .8, 0), 'over': ((-46, 34, -104), (0, 6, -34), 34, .62, (-.7, .35, -.5), 5, .02, .8, 0), 'hall': ((0, 3.1, -30.6), (0, 3.4, -60), 26, .62, (.75, .4, .5), 9, .01, 6, 0),
+ 'night': ((-16, 2.5, 44), (0, 18.5, 0), 26, 1.25, (-.4, .7, .5), .05, .05, .02, 1)}
+eye, at, lens, ratio, sun, sp, ss, sky, lit = VIEWS[view]; b = lambda p: Vector((p[0], -p[2], p[1])); S = bpy.context.scene
+S.render.engine = 'CYCLES'; p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'METAL'; p.get_devices(); [setattr(d, 'use', True) for d in p.devices]
+S.cycles.device = 'GPU'; S.cycles.samples = spp; S.cycles.use_denoising = True; S.cycles.max_bounces = 5; S.render.resolution_x = W; S.render.resolution_y = int(W * ratio); S.render.film_transparent = False; S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'
+def mat(m):
+    m.use_nodes = True; t = m.node_tree; N, L = t.nodes, t.links; N.clear(); n = lambda k, **kw: (lambda q: ([setattr(q, a, v) for a, v in kw.items()], q)[1])(N.new(k)); o = n('ShaderNodeOutputMaterial'); s = n('ShaderNodeBsdfPrincipled'); L.new(s.outputs[0], o.inputs[0]); c = n('ShaderNodeVertexColor', layer_name='paint'); k = m.name
+    if k == 'inside': L.new(c.outputs[0], s.inputs['Base Color']); s.inputs['Roughness'].default_value = 1; s.inputs['Emission Color'].default_value = (1, .4, .08, 1); s.inputs['Emission Strength'].default_value = 1.2 if lit else 0; return
+    g = n('ShaderNodeTexCoord'); f = n('ShaderNodeTexNoise'); f.inputs['Scale'].default_value = {'stone': 1.3, 'ground': .5}.get(k, .9); f.inputs['Detail'].default_value = 9; L.new(g.outputs['Object'], f.inputs['Vector'])
+    ao = n('ShaderNodeAmbientOcclusion', samples=8); ao.inputs['Distance'].default_value = .5; r = n('ShaderNodeMapRange'); r.inputs[3].default_value = .8 if k in ('stone', 'ground') else .92; r.inputs[4].default_value = 1.08 if k in ('stone', 'ground') else 1.02; r.inputs[1].default_value = .3; r.inputs[2].default_value = .7; L.new(f.outputs[0], r.inputs[0])
+    x = n('ShaderNodeVectorMath', operation='SCALE'); L.new(c.outputs[0], x.inputs[0]); L.new(r.outputs[0], x.inputs['Scale']); d = n('ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY'); q = n('ShaderNodeMapRange'); q.inputs[1].default_value = .2; q.inputs[2].default_value = .85; q.inputs[3].default_value = .6 if k != 'metal' else .1; q.inputs[4].default_value = 0; L.new(ao.outputs['AO'], q.inputs[0]); L.new(q.outputs[0], d.inputs[0]); L.new(x.outputs[0], d.inputs[6]); d.inputs[7].default_value = (.52, .4, .27, 1); L.new(d.outputs[2], s.inputs['Base Color'])
+    s.inputs['Roughness'].default_value = {'paint': .7, 'metal': .28, 'floor': .12}.get(k, .92); s.inputs['Metallic'].default_value = 1 if k == 'metal' else 0
+    w = n('ShaderNodeBevel', samples=4); w.inputs['Radius'].default_value = .035; u = n('ShaderNodeBump'); u.inputs['Strength'].default_value = {'stone': .5, 'ground': .35, 'paint': .16}.get(k, 0); u.inputs['Distance'].default_value = .05; h = n('ShaderNodeTexNoise'); h.inputs['Scale'].default_value = 7; h.inputs['Detail'].default_value = 8; L.new(g.outputs['Object'], h.inputs['Vector']); L.new(h.outputs[0], u.inputs['Height']); L.new(w.outputs[0], u.inputs['Normal']); L.new((u if k != 'floor' else w).outputs[0], s.inputs['Normal'])
+[mat(m) for m in bpy.data.materials if m.name in ('paint', 'stone', 'inside', 'metal', 'ground', 'floor')]
+w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; T = w.node_tree; bg = T.nodes.get('Background') or T.nodes.new('ShaderNodeBackground'); bg.inputs[0].default_value = (.62, .75, 1, 1) if not lit else (.1, .06, .25, 1); bg.inputs[1].default_value = sky
+if lit: bg.inputs[1].default_value = .12
+l = bpy.data.lights.new('sun', 'SUN'); l.energy = sp; l.angle = ss * 2; l.color = (1, .88, .7) if not lit else (.6, .7, 1); o = bpy.data.objects.new('sun', l); S.collection.objects.link(o); o.rotation_euler = b(sun).to_track_quat('Z', 'Y').to_euler()
+if lit:
+    q = list(bpy.data.meshes['temple']['lamps']); v, f = [], []
+    for i in range(0, len(q), 3):
+        c = b(q[i:i + 3]); k = len(v); r = .045; v += [c + Vector(d) * r for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]; f += [tuple(k + j for j in t) for t in ((0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5))]
+    me = bpy.data.meshes.new('bulbs'); me.from_pydata(v, [], f); e = bpy.data.materials.new('glow'); e.use_nodes = True; e.node_tree.nodes.clear(); a = e.node_tree.nodes.new('ShaderNodeEmission'); a.inputs[0].default_value = (1, .5, .13, 1); a.inputs[1].default_value = 130; e.node_tree.links.new(a.outputs[0], e.node_tree.nodes.new('ShaderNodeOutputMaterial').inputs[0]); me.materials.append(e); S.collection.objects.link(bpy.data.objects.new('bulbs', me))
+cam = bpy.data.cameras.new('c'); cam.lens = lens; o = bpy.data.objects.new('c', cam); S.collection.objects.link(o); o.location = b(eye); o.rotation_euler = (b(at) - b(eye)).to_track_quat('-Z', 'Y').to_euler(); S.camera = o; S.render.filepath = out; bpy.ops.render.render(write_still=True)
