@@ -52,3 +52,16 @@ The phone column is a phone-sized window on this Mac, not a phone. A real mid-ra
 6. [Discover three.js: tips and tricks](https://discoverthreejs.com/tips-and-tricks/) (older, still sound on these two points)
 
 Codrops case studies could not be opened (the site asks automated readers to pass a check), so they are not used.
+
+## The other pages (30 December 2026)
+
+Visit, History, Festivals, Brahmotsavam and About use the same model, light and mandala as Home.
+
+- `src/lib/scenes.js`: the camera path and light of each scene. `src/lib/cine.js`: one fixed canvas behind the page; sections with `data-scene` are windows onto it. `src/lib/hold.js`: turning the model on About by hand. `src/styles/cine.css`: the look.
+- The words load first. The model is fetched after the page has loaded, and only when a scene is within two screens. Nothing is drawn while nothing moves.
+- Still pictures (`public/cine/`) show until then, and stay with reduced motion, data saving, no WebGL2, a failed download or a lost graphics chip. Take them again with `redesign/3d/stills.mjs` after changing the model, the light or a camera path.
+- Visit's light follows the clock in Markapuram: day, dawn, dusk or night. Sunrise and sunset are worked out from the date, to within about ten minutes.
+- The silver chariot is left out of the Brahmotsavam scenes, because April uses a different, wooden one.
+- The curtain between pages is the browser's own page transition (Chrome and Safari). Other browsers simply open the page.
+
+Measured at 1440 x 810, scrolling each page from top to bottom: worst frame 8.7 ms, none over 20 ms, at most 41 draw calls. 6.1 to 6.3 MB a page, 8.6 MB on Festivals with its chariot, mostly the shared model, which the browser keeps between pages.
