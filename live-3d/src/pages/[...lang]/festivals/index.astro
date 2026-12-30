@@ -1,0 +1,54 @@
+---
+import Base from '../../../layouts/Base.astro';
+import festivals from '../../../data/festivals.json';
+import { festivalState, indiaNow } from '../../../lib/status.js';
+import { longDate, time } from '../../../lib/words.js';
+import { link, langs, JYOTHY, REEL } from '../../../lib/site.js';
+import Flower from '../../../components/Flower.astro';
+import Turn from '../../../components/Turn.astro';
+import { Image } from 'astro:assets';
+import night from '../../../assets/night.jpg';
+export const getStaticPaths = langs;
+const te = Astro.params.lang === 'te';
+const L = (en, t) => (te ? t : en);
+const up = festivals.brahmotsavam.upcoming, now = festivalState(up);
+const d = (x) => longDate(x, te, { day: 'numeric', month: 'long', year: 'numeric' });
+const ratha = festivals.rathaSaptami, past = indiaNow().date > ratha;
+const months = Array.from({ length: 12 }, (_, i) => longDate(`2026-${String(i + 1).padStart(2, '0')}-01`, te, { month: 'short' }));
+const flowers = months.map((m, i) => {
+  const t = ((i + .5) % 4) / 4;
+  return { m, cls: i === 3 ? 'lit main' : [0, 1, 11].includes(i) ? 'lit' : '', at: `--y:${(0.127 + 1.215 * t * (1 - t)).toFixed(3)}` };
+});
+---
+<Base page="festivals" te={te} title={L('Festivals | Chennakesava Swamy Temple, Markapuram', 'పండుగలు | చెన్నకేశవ స్వామి ఆలయం, మార్కాపురం')}
+  description={L('Ratha Saptami, Rathotsavam, Brahmotsavam, Dhanurmasam and Mukkoti Ekadashi at Chennakesava Swamy Temple, Markapuram.', 'మార్కాపురం చెన్నకేశవ స్వామి ఆలయంలో రథసప్తమి, రథోత్సవం, బ్రహ్మోత్సవాలు, ధనుర్మాసం, ముక్కోటి ఏకాదశి.')}>
+  <div class="silk band year"><div class="w grid">
+    <div class="top" style="grid-column:1/-1"><h1>{L('Festivals', 'పండుగలు')}</h1><p class="lead">{L('Most dates follow the moon and change each year. The large flowers show the usual months.', 'చాలా తేదీలు చాంద్రమానం ప్రకారం ప్రతి ఏడాది మారతాయి. పెద్ద పువ్వులు సాధారణంగా జరిగే నెలలు.')}</p></div>
+    <ol class="garland" aria-hidden="true">
+      <svg viewBox="0 0 1200 158" preserveAspectRatio="none"><path d={`M0 20 ${[0, 1, 2].map((k) => `Q${k * 400 + 200} 116 ${(k + 1) * 400} 20`).join(' ')}`} fill="none" stroke="#f8bd12" stroke-width="2.5" vector-effect="non-scaling-stroke" /></svg>
+      {flowers.map((f) => <li class={f.cls} style={f.at}><Flower />{f.m}</li>)}
+    </ol>
+  </div></div>
+  <section class="ratha"><div class="w grid">
+    <div class="car"><Turn te={te} alt={L('The silver chariot: a silver pavilion with a stepped roof, hung with flowers and drawn by two white horses', 'వెండి రథం: పూలదండలు, మెట్ల పైకప్పు, రెండు తెల్ల గుర్రాలు')} /></div>
+    <div class="tx"><p class="lab" data-until={ratha} hidden={past}>{longDate(ratha, te)}{L(', by the calendar', ' (పంచాంగం ప్రకారం)')}</p><p class="lab" data-after={ratha} hidden={!past}>{L('January or February', 'జనవరి లేదా ఫిబ్రవరి')}</p>
+      <h2>{L('Ratha Saptami', 'రథసప్తమి')}</h2>
+      <p class="lead">{L('The silver chariot comes out, and the deity is taken around the town on seven mounts.', 'వెండి రథం బయటకు వస్తుంది. స్వామివారు సప్త వాహనాలపై ఊరేగుతారు.')}</p>
+      <dl><div><dt>{L('550 kg', '550 కిలోలు')}</dt><dd>{L('of silver, given by devotees', 'భక్తులు ఇచ్చిన వెండి')}</dd></div><div><dt>{L('7', '7')}</dt><dd>{L('mounts in one festival', 'వాహనాలు, ఒకే పండుగలో')}</dd></div></dl>
+      <p class="sm">{L('A computer model made from photos and a', 'ఫోటోలు,')} <a href={REEL}>{L('visitor’s video', 'భక్తులు తీసిన వీడియో')}</a>{L('. The wheels and the back are guesses, and the seat is left empty. Facts:', ' ఆధారంగా చేసిన కంప్యూటర్ నమూనా. చక్రాలు, వెనుక భాగం ఊహించినవి. ఆసనం ఖాళీగా ఉంచాం. వివరాలు:')} <a href={JYOTHY}>{L('Andhra Jyothy, 2023', 'ఆంధ్రజ్యోతి, 2023')}</a>.</p></div>
+  </div></section>
+  <div class="edge"></div>
+  <div class="w body"><div class="pairs">
+    <section><p class="date">{L('Mid-December to mid-January', 'డిసెంబర్ మధ్య – జనవరి మధ్య')} <span class="tag" data-dhanur hidden>{L('On now', 'ఇప్పుడు')}</span></p>
+      <h2>{L('Dhanurmasam', 'ధనుర్మాసం')}</h2><p>{L('A month of worship before dawn. It includes the swing seva, when the deities are seated on a decorated swing.', 'నెల రోజులు తెల్లవారుజామున పూజలు. ఉయ్యాల సేవ కూడా ఈ నెలలోనే.')}</p></section>
+    <section><p class="date">{L('December or January', 'డిసెంబర్ లేదా జనవరి')}</p>
+      <h2>{L('Mukkoti Ekadashi', 'ముక్కోటి ఏకాదశి')}</h2><p>{L('Darshan, the sight of the deity, through the north gate.', 'ఉత్తర ద్వార దర్శనం.')} {L(`The last one was on ${d(festivals.mukkoti.last)}, from ${time(festivals.mukkoti.from)}.`, `గతసారి ${d(festivals.mukkoti.last)}న, ${time(festivals.mukkoti.from, te)} నుంచి జరిగింది.`)}</p></section>
+  </div></div>
+  <section class="silk feast scene"><Image class="bg" src={night} alt="" widths={[900, 1500, 2200]} sizes="100vw" quality={78} /><div class="w grid">
+    <div class="tx"><p class="lab" data-fest="none" hidden={now !== 'none'}>{L('Usually April. Date not announced yet', 'సాధారణంగా ఏప్రిల్. తేదీ ఇంకా ప్రకటించలేదు')}</p>
+      {up && ['set', 'on'].map((x) => <p class="lab" data-fest={x} hidden={now !== x}>{d(up.start)} – {d(up.end)}</p>)}
+      <h2>{L('Brahmotsavam', 'బ్రహ్మోత్సవాలు')}</h2>
+      <p class="lead">{L('The biggest festival of the year: days of processions, each on a different mount. Its high point is Rathotsavam, when the deity rides through the streets on the chariot.', 'ఏడాదిలో అతి పెద్ద పండుగ. రోజుకో వాహన సేవ. వీటిలో ముఖ్యమైనది రథోత్సవం: స్వామివారు రథంపై వీధుల్లో ఊరేగుతారు.')}</p>
+      <a class="btn" href={link('festivals/brahmotsavam', te)}>{L('See the Brahmotsavam programme', 'బ్రహ్మోత్సవాల కార్యక్రమం')}</a></div>
+  </div></section>
+</Base>

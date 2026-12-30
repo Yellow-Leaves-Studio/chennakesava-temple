@@ -1,0 +1,16 @@
+{
+  "_how": "sure:true means every source agrees the temple is open. sure:false means sources disagree, and the site says it may be closed. Any gap means closed. Times are India time.",
+  "checkedOn": "2026-12-30",
+  "confirmedByTemple": false,
+  "weekly": {
+    "sunday":    [{ "open": "06:00", "close": "12:00", "sure": true }, { "open": "12:00", "close": "17:00", "sure": false }, { "open": "17:00", "close": "20:30", "sure": true }],
+    "monday":    [{ "open": "06:00", "close": "12:00", "sure": true }, { "open": "12:00", "close": "17:00", "sure": false }, { "open": "17:00", "close": "20:30", "sure": true }],
+    "tuesday":   [{ "open": "06:00", "close": "12:00", "sure": true }, { "open": "12:00", "close": "17:00", "sure": false }, { "open": "17:00", "close": "20:30", "sure": true }],
+    "wednesday": [{ "open": "06:00", "close": "12:00", "sure": true }, { "open": "12:00", "close": "17:00", "sure": false }, { "open": "17:00", "close": "20:30", "sure": true }],
+    "thursday":  [{ "open": "06:00", "close": "12:00", "sure": true }, { "open": "12:00", "close": "17:00", "sure": false }, { "open": "17:00", "close": "20:30", "sure": true }],
+    "friday":    [{ "open": "06:00", "close": "12:00", "sure": true }, { "open": "12:00", "close": "17:00", "sure": false }, { "open": "17:00", "close": "20:30", "sure": true }],
+    "saturday":  [{ "open": "06:00", "close": "12:00", "sure": true }, { "open": "17:00", "close": "20:30", "sure": true }]
+  },
+  "_special_how": "One entry per unusual day, for example: { \"date\": \"2027-04-29\", \"slots\": [{ \"open\": \"04:00\", \"close\": \"23:00\", \"sure\": true }], \"en\": \"Longer hours for Rathotsavam.\", \"te\": \"రథోత్సవం, ఎక్కువ సమయం.\" }. An empty slots list means closed all day.",
+  "special": []
+}

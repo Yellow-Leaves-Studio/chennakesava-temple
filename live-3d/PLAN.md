@@ -1,0 +1,53 @@
+# Live 3D walk: approach
+
+A copy of the site in which only the Home walk differs: three.js draws the Blender model live. `site/` (the picture version) is not touched. We compare the two before choosing.
+
+## What the research says, and what we do
+
+| Finding | What we do |
+| --- | --- |
+| Baked light gives the biggest gain; fixed light does not need working out in the browser [1][2][3] | Cycles works out sky, bounce, floodlight and lamp light; it is stored in the model's points |
+| Each light group can be its own layer, blended by a number [2] | Four layers (sky, day bounce, night, hall), so day turns to night without a second model |
+| At most one live shadow; refresh it only when something changes [3][4] | One sun shadow map, drawn once per scene, never per frame. Sharp shadow edges need this: light stored in points is too soft for them |
+| Draw calls matter more than triangles: under about 100 on phones [4] | One mesh per material and area; repeated trees and houses are instanced |
+| Triangle advice varies: 100,000 vertices [4] to 2 million triangles [3] for phones | Our model has 693,000 triangles. Drop hidden ones, split by area so unseen parts are skipped, and make a lighter phone copy |
+| Draco files are usually smaller, Meshopt unpacks faster but relies on the server also compressing [4] | Draco: it does not depend on how the host compresses. Unpacked off the main thread, once, then the unpacker is removed |
+| Small number types save graphics memory [4]; on iPhone, memory decides whether the tab survives [2] | Colour, light and direction kept in 8 bits; small tiling textures; 1K shadow map on phones |
+| Shaders built on first use froze one page for 0.9 s [2] | `compileAsync` and a hidden first draw of every scene before the live view replaces the still |
+| Cap pixel ratio; step up only while the device keeps pace, and never retry a step that failed [5] | Start at 1, step up to 2 at most (1.5 on phones), measured against the screen's own pace |
+| Draw only when the camera moves [6] | No drawing while the page is still |
+| Built-in smoothing of edges is cheaper than an after-effect [6] | Built-in antialiasing, no after-effects; tone mapping sits in the material |
+| Show the page first, then fetch 3D [2] | Still picture and words first; three.js and the model load after the first paint |
+
+## Limits to meet
+
+- Under 100 draw calls; model download under 8 MB on desktop and 4 MB on phones
+- No frame over 20 ms while scrolling on this Mac; no freeze when a scene changes
+- Stills instead of 3D when there is no WebGL 2, with reduced motion or with data saving
+
+## Measured on this Mac (30 December 2026, nothing else running)
+
+| | Desktop | Phone size |
+| --- | --- | --- |
+| Whole walk, frame time | 6.9 ms usual, 8.8 ms worst | 6.9 ms usual, 8.8 ms worst |
+| Draw calls, most in any scene | 50 | under 50 |
+| Triangles drawn, most in any scene | 788,000 | 365,000 |
+| Model files | 7.5 MB | 3.7 MB |
+
+The phone column is a phone-sized window on this Mac, not a phone. A real mid-range phone still has to be tested.
+
+## Rebuilding the model files
+
+1. `Blender -b ../../redesign/3d/blender/temple.blend --python export.py -- ../public/live 48` from `blender/` (light and full model, about 5 minutes)
+2. `Blender -b --python lighter.py -- ../public/live` (phone copy, seconds)
+
+## Sources
+
+1. [Belle Oaks: 8 GB district as a 13 MB map](https://discourse.threejs.org/t/belle-oaks-an-8-gb-district-rebuilt-as-a-13-mb-3d-map-with-baked-light/97586) (Awwwards honours)
+2. [Kitchen configurator with baked light on phones](https://discourse.threejs.org/t/kitchen-configurator-with-baked-lighting-you-can-still-recolour-runs-on-phones/97564)
+3. [three.js forum: practices for phones](https://discourse.threejs.org/t/what-are-your-best-practices-for-keeping-three-js-scenes-performant-on-mobile-devices/95775)
+4. [100 three.js tips, 2026](https://www.utsubo.com/blog/threejs-best-practices-100-tips)
+5. [Adaptive pixel ratio on phones](https://discourse.threejs.org/t/adaptive-pixel-ratio-on-phones-step-up-only-what-the-device-sustains/96534)
+6. [Discover three.js: tips and tricks](https://discoverthreejs.com/tips-and-tricks/) (older, still sound on these two points)
+
+Codrops case studies could not be opened (the site asks automated readers to pass a check), so they are not used.

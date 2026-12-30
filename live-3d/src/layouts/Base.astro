@@ -1,0 +1,126 @@
+---
+import { getImage } from 'astro:assets';
+import tower from '../assets/og.jpg';
+import '../styles/site.css';
+import { fonts } from '../lib/fonts.js';
+import { base, link, NAV, PHOTO, ENGLISH_ONLY } from '../lib/site.js';
+import hours from '../data/hours.json';
+
+const { page, te, title, description, home = false, lost = false } = Astro.props;
+const L = (en, t) => (te ? t : en);
+const abs = (p) => new URL(p, Astro.site).href;
+const half = te && ENGLISH_ONLY.includes(page);
+const og = await getImage({ src: tower, width: 1200, format: 'jpg' });
+const section = page.split('/')[0];
+const schema = {
+  '@context': 'https://schema.org', '@type': 'HinduTemple',
+  name: 'Sri Lakshmi Chennakesava Swamy Temple', alternateName: 'శ్రీ లక్ష్మీ చెన్నకేశవ స్వామి దేవస్థానం',
+  address: { '@type': 'PostalAddress', streetAddress: 'Clock Tower Circle', addressLocality: 'Markapuram', addressRegion: 'Andhra Pradesh', postalCode: '523316', addressCountry: 'IN' },
+  openingHours: Object.entries(hours.weekly).flatMap(([d, s]) => s.filter((x) => x.sure).map((x) => `${d[0].toUpperCase()}${d[1]} ${x.open}-${x.close}`)),
+};
+---
+<!doctype html>
+<html lang={te ? 'te' : 'en'}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {lost ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={abs(link(page, te && !half))} />}
+  {!lost && !ENGLISH_ONLY.includes(page) && <>
+    <link rel="alternate" hreflang="en" href={abs(link(page))} />
+    <link rel="alternate" hreflang="te" href={abs(link(page, true))} />
+  </>}
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  {!lost && <meta property="og:url" content={abs(link(page, te))} />}
+  <meta property="og:image" content={abs(og.src)} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#f8bd12" />
+  <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+  {['anek', 'baloo'].map((f) => <link rel="preload" as="font" type="font/woff2" crossorigin href={`${base}/fonts/${f}-${te ? 'telugu' : 'latin'}.woff2`} />)}
+  <style is:inline set:html={fonts}></style>
+  {home && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
+</head>
+<body class={home ? 'onwalk' : ''}>
+  <a class="skip" href="#main">{L('Skip to content', 'నేరుగా సమాచారానికి')}</a>
+  <div class="site">
+    <header><div class="w">
+      <a class="id" href={link('', te)}>{L('Chennakesava Swamy Temple', 'చెన్నకేశవ స్వామి ఆలయం')}</a>
+      <nav aria-label={L('Main', 'ప్రధాన')}>
+        {NAV.map(([p, en, t]) => <a href={link(p, te)} aria-current={section === p ? (page === p ? 'page' : 'true') : undefined}>{L(en, t)}</a>)}
+      </nav>
+      <a class="lang" lang={te ? 'en' : 'te'} hreflang={te ? 'en' : 'te'} href={link(page, !te)}>{te ? 'English' : 'తెలుగు'}</a>
+      {home && <a class="pill" href={link('visit', te)} data-status>{L('Open mornings and evenings', 'ఉదయం, సాయంత్రం తెరిచి ఉంటుంది')}</a>}
+    </div></header>
+    <main id="main" class={home ? 'home' : ''}><slot /></main>
+    <footer><div class="w grid">
+      <div class="a"><h2>{L('Made by devotees', 'భక్తులు రూపొందించినది')}</h2><p>{L('Not the official site of the temple or any government body.', 'ఆలయం లేదా ప్రభుత్వ అధికారిక సైట్ కాదు.')}</p>
+        {!hours.confirmedByTemple && <p>{L('Hours are from public sources, not confirmed by the temple.', 'సమయాలను ఆలయం ధ్రువీకరించలేదు.')}</p>}</div>
+      <div class="b"><h2>{L('Pages', 'పేజీలు')}</h2><ul>{NAV.map(([p, en, t]) => <li><a href={link(p, te)}>{L(en, t)}</a></li>)}</ul></div>
+      <div class="c"><h2>{L('Photos', 'ఫోటోలు')}</h2><p><a href={PHOTO}>Ramireddy</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p><p>{L('Cropped and retouched: wires and background removed.', 'కత్తిరించి, తీగలు, నేపథ్యం తొలగించినవి.')}</p></div>
+    </div></footer>
+  </div>
+  <script>
+    import hours from '../data/hours.json';
+    import festivals from '../data/festivals.json';
+    import { status, festivalState, isDhanurmasam, dayPlan, indiaNow, addDays, weekday } from '../lib/status.js';
+    import { say, festivalNote, dayCard, hoursLine, bar, along } from '../lib/words.js';
+    const te = document.documentElement.lang === 'te';
+    const all = (q) => document.querySelectorAll(q);
+    const put = (q, text) => all(q).forEach((e) => { if (e.textContent !== text) e.textContent = text; });
+
+    function paint() {
+      const s = status(hours), said = say(s, te), { head } = said, { date, minutes } = indiaNow(), plan = dayPlan(hours, date);
+      const f = festivalState(festivals.brahmotsavam.upcoming), why = s.special ? said.why : festivalNote(f, date, te) || said.why;
+      put('[data-status]', head);
+      all('[data-status]').forEach((e) => (e.dataset.state = s.state));
+      put('[data-why]', why);
+      all('[data-why]').forEach((e) => (e.hidden = !why));
+      put('[data-hours]', hoursLine(plan, te));
+      all('[data-fest]').forEach((e) => (e.hidden = e.dataset.fest !== f));
+      all('[data-until]').forEach((e) => (e.hidden = date > e.dataset.until));
+      all('[data-after]').forEach((e) => (e.hidden = date <= e.dataset.after));
+      all('[data-dhanur]').forEach((e) => (e.hidden = !isDhanurmasam()));
+      const col = plan.special ? '' : weekday(date) === 'saturday' ? 'sat' : 'week';
+      all('[data-col]').forEach((e) => { e.classList.toggle('is', e.dataset.col === col); const t = e.querySelector('.tag'); if (t) t.hidden = e.dataset.col !== col; });
+      all('[data-bar]').forEach((e) => { const h = bar(plan, te); if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } });
+      all('[data-now]').forEach((e) => { const x = along(minutes); e.hidden = x < 0 || x > 100; e.style.left = `${x}%`; e.dataset.at = x < 8 ? 'start' : x > 92 ? 'end' : ''; });
+    }
+    paint();
+    setInterval(paint, 30000);
+    // a page left open in a tab must be right the moment someone comes back to it
+    document.addEventListener('visibilitychange', () => document.hidden || paint());
+
+    const day = document.getElementById('day');
+    if (day) {
+      const out = document.getElementById('day-out'), hint = out.innerHTML, picks = [...all('[data-add]')];
+      const el = (tag, text) => Object.assign(document.createElement(tag), text === undefined ? {} : { textContent: text });
+      const dateOf = (b) => {
+        const { date } = indiaNow(), a = b.dataset.add;
+        if (!/^s/.test(a)) return addDays(date, +a);
+        for (let i = 0; ; i++) if (weekday(addDays(date, i)).startsWith(a)) return addDays(date, i);
+      };
+      day.min = indiaNow().date; day.max = `${+day.min.slice(0, 4) + 5}-12-31`;
+      const show = () => {
+        const today = indiaNow().date;
+        picks.forEach((b) => b.setAttribute('aria-pressed', String(!!day.value && dateOf(b) === day.value)));
+        if (!/^\d{4}-\d\d-\d\d$/.test(day.value) || day.value < '1000') { out.innerHTML = hint; return; }
+        if (day.value < today) { out.replaceChildren(el('p', te ? 'ఈ తేదీ గడిచిపోయింది.' : 'This date has passed.')); return; }
+        if (day.value > day.max) { out.replaceChildren(el('p', te ? 'ఇది చాలా దూరంలో ఉంది. దగ్గరి తేదీని ఎంచుకోండి.' : 'That is too far ahead to say. Choose a nearer date.')); return; }
+        const up = festivals.brahmotsavam.upcoming, v = day.value;
+        const f = !up || v > up.end ? 'none' : v >= up.start ? 'on' : 'set';
+        const c = dayCard(dayPlan(hours, v), te, v, f, festivals.rathaSaptami), dl = el('dl'), ul = el('ul');
+        c.rows.forEach(([a, b]) => dl.append(el('dt', a), el('dd', b)));
+        c.notes.forEach((t) => ul.append(el('li', t)));
+        out.replaceChildren(el('h3', c.title), dl, ul);
+      };
+      picks.forEach((b) => b.addEventListener('click', () => { day.value = dateOf(b); show(); }));
+      day.addEventListener('change', show);
+      day.addEventListener('input', show);
+      show();
+    }
+  </script>
+</body>
+</html>
