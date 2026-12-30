@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { status, festivalState, isDhanurmasam, dayPlan, indiaNow } from './status.js';
-import { say, sayDay } from './words.js';
+import { say, dayCard, hoursLine, bar, longDate, festivalNote } from './words.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url)));
 const hours = { ...read('hours'), special: [] };
 const at = (s) => new Date(`${s}:00+05:30`);
 const line = (s, te, h = hours) => say(status(h, at(s)), te).head;
-// 2027-01-02 is a Saturday, 2027-01-04 a Monday
+// 2027-01-30 is a Saturday, 2027-02-01 a Monday
 
 test('weekday, start to end', () => {
   for (const [t, want] of [
@@ -18,17 +18,17 @@ test('weekday, start to end', () => {
     ['12:00', 'May be closed until 5:00 PM'], ['16:59', 'May be closed until 5:00 PM'],
     ['17:00', 'Open now, until 8:30 PM'], ['20:00', 'Closing soon, at 8:30 PM'],
     ['20:30', 'Closed. Opens at 6:00 AM tomorrow'], ['23:59', 'Closed. Opens at 6:00 AM tomorrow'],
-  ]) assert.equal(line(`2027-01-04T${t}`), want, t);
+  ]) assert.equal(line(`2027-02-01T${t}`), want, t);
 });
 
 test('Saturday afternoon is closed, not a maybe', () => {
-  assert.equal(line('2027-01-02T12:00'), 'Closed. Opens at 5:00 PM');
-  assert.equal(line('2027-01-02T14:00', true), 'మూసి ఉంది. సాయంత్రం 5:00కి తెరుస్తారు');
+  assert.equal(line('2027-01-30T12:00'), 'Closed. Opens at 5:00 PM');
+  assert.equal(line('2027-01-30T14:00', true), 'మూసి ఉంది. సాయంత్రం 5:00కి తెరుస్తారు');
 });
 
 test('never says open outside hours every source agrees on, for a whole week', () => {
   for (let m = 0; m < 7 * 1440; m++) {
-    const t = new Date(at('2027-01-03T00:00').getTime() + m * 60000);
+    const t = new Date(at('2027-01-31T00:00').getTime() + m * 60000);
     const { minutes: n } = indiaNow(t);
     const sure = (n >= 360 && n < 720) || (n >= 1020 && n < 1230);
     assert.equal(['open', 'soon'].includes(status(hours, t).state), sure, t.toISOString());
@@ -37,25 +37,42 @@ test('never says open outside hours every source agrees on, for a whole week', (
 
 test('uses India time wherever the visitor is', () => {
   // 7:30 PM on Sunday in New York is 6:00 AM on Monday in India
-  assert.equal(say(status(hours, new Date('2027-01-03T19:29:00-05:00'))).head, 'Closed. Opens at 6:00 AM');
-  assert.equal(say(status(hours, new Date('2027-01-03T19:30:00-05:00'))).head, 'Open now, until 12 noon');
+  assert.equal(say(status(hours, new Date('2027-01-31T19:29:00-05:00'))).head, 'Closed. Opens at 6:00 AM');
+  assert.equal(say(status(hours, new Date('2027-01-31T19:30:00-05:00'))).head, 'Open now, until 12 noon');
 });
 
 test('special days replace the normal hours', () => {
   const h = { ...hours, special: [
-    { date: '2027-01-04', slots: [{ open: '04:00', close: '23:00', sure: true }], en: 'Festival.', te: 'పండుగ.' },
-    { date: '2027-01-05', slots: [], en: 'Closed for repairs.', te: 'మరమ్మతులు.' }] };
-  assert.equal(line('2027-01-04T14:00', false, h), 'Open now, until 11:00 PM');
-  assert.equal(say(status(h, at('2027-01-04T14:00'))).why, 'Festival.');
-  assert.equal(line('2027-01-04T23:30', false, h), 'Closed. Opens at 6:00 AM on Wednesday');
-  assert.equal(line('2027-01-03T21:00', false, h), 'Closed. Opens at 4:00 AM tomorrow');
-  assert.equal(sayDay(dayPlan(h, '2027-01-05'))[0], 'Closed all day.');
+    { date: '2027-02-01', slots: [{ open: '04:00', close: '23:00', sure: true }], en: 'Festival.', te: 'పండుగ.' },
+    { date: '2027-02-02', slots: [], en: 'Closed for repairs.', te: 'మరమ్మతులు.' }] };
+  assert.equal(line('2027-02-01T14:00', false, h), 'Open now, until 11:00 PM');
+  assert.equal(say(status(h, at('2027-02-01T14:00'))).why, 'Festival.');
+  assert.equal(line('2027-02-01T23:30', false, h), 'Closed. Opens at 6:00 AM on Wednesday');
+  assert.equal(line('2027-01-31T21:00', false, h), 'Closed. Opens at 4:00 AM tomorrow');
+  assert.equal(hoursLine(dayPlan(h, '2027-02-02')), 'Closed all day.');
+  assert.deepEqual(dayCard(dayPlan(h, '2027-02-02'), false, '2027-02-02').rows, [['All day', 'Closed']]);
+  assert.equal(bar(dayPlan(h, '2027-02-02')), '');
+});
+
+test('the day in one sentence matches the day', () => {
+  assert.equal(hoursLine(dayPlan(hours, '2027-01-30')), '6:00 AM to 12 noon and 5:00 PM to 8:30 PM. Closed in between.');
+  assert.equal(hoursLine(dayPlan(hours, '2027-02-01')), '6:00 AM to 12 noon and 5:00 PM to 8:30 PM. May be closed in between.');
 });
 
 test('a chosen day', () => {
-  assert.deepEqual(sayDay(dayPlan(hours, '2027-01-02')).slice(0, 2),
-    ['Open 6:00 AM to 12 noon, and 5:00 PM to 8:30 PM.', 'Closed from 12 noon to 5:00 PM.']);
-  assert.equal(sayDay(dayPlan(hours, '2027-01-04'))[1], 'It may be closed from 12 noon to 5:00 PM.');
+  const card = (d, f) => dayCard(dayPlan(hours, d), false, d, f);
+  assert.deepEqual(card('2027-01-30').rows, [['Morning', '6:00 AM to 12 noon'], ['Midday', 'Closed, 12 noon to 5:00 PM'], ['Evening', '5:00 PM to 8:30 PM']]);
+  assert.equal(card('2027-02-01').rows[1][1], 'May be closed, 12 noon to 5:00 PM');
+  assert.match(card('2027-04-10').notes[0], /usually in April/);
+  assert.match(card('2027-04-10', 'on').notes[0], /is on/);
+  assert.match(card('2027-04-10', 'set').notes[0], /can differ/);
+});
+
+test('before dawn in Dhanurmasam it does not flatly say closed', () => {
+  assert.equal(line('2027-01-04T05:30'), 'Probably closed. Usually opens at 6:00 AM');
+  assert.equal(line('2027-01-03T21:00'), 'Closed. Usually opens at 6:00 AM tomorrow');
+  assert.equal(line('2027-01-02T14:00'), 'Closed. Opens at 5:00 PM');
+  assert.match(say(status(hours, at('2027-01-04T05:30'))).why, /Not confirmed/);
 });
 
 test('a past festival is never shown as next', () => {
@@ -88,6 +105,17 @@ test('the data files are well formed', () => {
 });
 
 test('the winter sunlight is mentioned from 23 December to 3 January only', () => {
-  const has = (d) => sayDay(dayPlan(hours, d), false, d).some((t) => t.includes('sunlight'));
+  const has = (d) => dayCard(dayPlan(hours, d), false, d).notes.some((t) => t.includes('sunlight'));
   assert.deepEqual(['2026-12-22', '2026-12-23', '2027-01-03', '2027-01-04'].map(has), [false, true, true, false]);
+});
+
+test('Telugu dates read month first', () => {
+  assert.equal(longDate('2026-04-11', true, { day: 'numeric', month: 'long' }), 'ఏప్రిల్ 11');
+  assert.equal(longDate('2027-01-02', true), '2027 జనవరి 2, శనివారం');
+});
+
+test('April carries a festival warning until dates are set', () => {
+  assert.match(festivalNote('none', '2027-04-10'), /April/);
+  assert.match(festivalNote('on', '2027-04-29'), /is on/);
+  assert.equal(festivalNote('set', '2027-04-10') + festivalNote('none', '2027-05-10'), '');
 });

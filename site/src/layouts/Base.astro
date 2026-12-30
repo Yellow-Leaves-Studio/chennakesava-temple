@@ -43,7 +43,7 @@ const schema = {
   <style is:inline set:html={fonts}></style>
   {home && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head>
-<body>
+<body class={home ? 'onwalk' : ''}>
   <a class="skip" href="#main">{L('Skip to content', 'నేరుగా సమాచారానికి')}</a>
   <div class="site">
     <header><div class="w">
@@ -52,32 +52,41 @@ const schema = {
         {NAV.map(([p, en, t]) => <a href={link(p, te)} aria-current={section === p ? (page === p ? 'page' : 'true') : undefined}>{L(en, t)}</a>)}
       </nav>
       <a class="lang" lang={te ? 'en' : 'te'} hreflang={te ? 'en' : 'te'} href={link(page, !te)}>{te ? 'English' : 'తెలుగు'}</a>
+      {home && <a class="pill" href={link('visit', te)} data-status>{L('Open mornings and evenings', 'ఉదయం, సాయంత్రం తెరిచి ఉంటుంది')}</a>}
     </div></header>
-    <main id="main"><slot /></main>
-    <footer><div class="w">
-      <div><p>{L('Made by devotees. Not the official site of the temple or any government body.', 'ఇది భక్తులు రూపొందించిన సైట్. ఆలయం లేదా ప్రభుత్వ అధికారిక సైట్ కాదు.')}</p>
-        {!hours.confirmedByTemple && <p>{L('Hours are from public sources, not confirmed by the temple.', 'సమయాలను ఆలయం ధృవీకరించలేదు.')}</p>}</div>
-      <ul>{NAV.map(([p, en, t]) => <li><a href={link(p, te)}>{L(en, t)}</a></li>)}</ul>
-      <p><a href={PHOTO}>{L('Photos', 'ఫోటోలు')}</a>: Ramireddy, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. {L('Cropped and retouched: wires and background removed.', 'కత్తిరించి, తీగలు, నేపథ్యం తొలగించినవి.')}</p>
+    <main id="main" class={home ? 'home' : ''}><slot /></main>
+    <footer><div class="w grid">
+      <div class="a"><h2>{L('Made by devotees', 'భక్తులు రూపొందించినది')}</h2><p>{L('Not the official site of the temple or any government body.', 'ఆలయం లేదా ప్రభుత్వ అధికారిక సైట్ కాదు.')}</p>
+        {!hours.confirmedByTemple && <p>{L('Hours are from public sources, not confirmed by the temple.', 'సమయాలను ఆలయం ధ్రువీకరించలేదు.')}</p>}</div>
+      <div class="b"><h2>{L('Pages', 'పేజీలు')}</h2><ul>{NAV.map(([p, en, t]) => <li><a href={link(p, te)}>{L(en, t)}</a></li>)}</ul></div>
+      <div class="c"><h2>{L('Photos', 'ఫోటోలు')}</h2><p><a href={PHOTO}>Ramireddy</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p><p>{L('Cropped and retouched: wires and background removed.', 'కత్తిరించి, తీగలు, నేపథ్యం తొలగించినవి.')}</p></div>
     </div></footer>
   </div>
   <script>
     import hours from '../data/hours.json';
     import festivals from '../data/festivals.json';
-    import { status, festivalState, isDhanurmasam, dayPlan, indiaNow } from '../lib/status.js';
-    import { say, sayDay, longDate } from '../lib/words.js';
+    import { status, festivalState, isDhanurmasam, dayPlan, indiaNow, addDays, weekday } from '../lib/status.js';
+    import { say, festivalNote, dayCard, hoursLine, bar, along } from '../lib/words.js';
     const te = document.documentElement.lang === 'te';
     const all = (q) => document.querySelectorAll(q);
     const put = (q, text) => all(q).forEach((e) => { if (e.textContent !== text) e.textContent = text; });
 
     function paint() {
-      const { head, why } = say(status(hours, new Date()), te);
+      const s = status(hours), said = say(s, te), { head } = said, { date, minutes } = indiaNow(), plan = dayPlan(hours, date);
+      const f = festivalState(festivals.brahmotsavam.upcoming), why = s.special ? said.why : festivalNote(f, date, te) || said.why;
       put('[data-status]', head);
+      all('[data-status]').forEach((e) => (e.dataset.state = s.state));
       put('[data-why]', why);
       all('[data-why]').forEach((e) => (e.hidden = !why));
-      const f = festivalState(festivals.brahmotsavam.upcoming);
+      put('[data-hours]', hoursLine(plan, te));
       all('[data-fest]').forEach((e) => (e.hidden = e.dataset.fest !== f));
+      all('[data-until]').forEach((e) => (e.hidden = date > e.dataset.until));
+      all('[data-after]').forEach((e) => (e.hidden = date <= e.dataset.after));
       all('[data-dhanur]').forEach((e) => (e.hidden = !isDhanurmasam()));
+      const col = plan.special ? '' : weekday(date) === 'saturday' ? 'sat' : 'week';
+      all('[data-col]').forEach((e) => { e.classList.toggle('is', e.dataset.col === col); const t = e.querySelector('.tag'); if (t) t.hidden = e.dataset.col !== col; });
+      all('[data-bar]').forEach((e) => { const h = bar(plan, te); if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } });
+      all('[data-now]').forEach((e) => { const x = along(minutes); e.hidden = x < 0 || x > 100; e.style.left = `${x}%`; e.dataset.at = x < 8 ? 'start' : x > 92 ? 'end' : ''; });
     }
     paint();
     setInterval(paint, 30000);
@@ -86,18 +95,29 @@ const schema = {
 
     const day = document.getElementById('day');
     if (day) {
-      const out = document.getElementById('day-out');
+      const out = document.getElementById('day-out'), hint = out.innerHTML, picks = [...all('[data-add]')];
+      const el = (tag, text) => Object.assign(document.createElement(tag), text === undefined ? {} : { textContent: text });
+      const dateOf = (b) => {
+        const { date } = indiaNow(), a = b.dataset.add;
+        if (!/^s/.test(a)) return addDays(date, +a);
+        for (let i = 0; ; i++) if (weekday(addDays(date, i)).startsWith(a)) return addDays(date, i);
+      };
       day.min = indiaNow().date;
       const show = () => {
-        if (!/^\d{4}-\d\d-\d\d$/.test(day.value)) return;
-        out.replaceChildren();
-        const b = document.createElement('b');
-        b.textContent = longDate(day.value, te);
-        out.append(b);
-        const lines = day.value < day.min ? [te ? 'ఈ తేదీ గడిచిపోయింది.' : 'This date has passed.'] : sayDay(dayPlan(hours, day.value), te, day.value);
-        lines.forEach((t) => out.append(document.createElement('br'), t));
+        const today = indiaNow().date;
+        picks.forEach((b) => b.setAttribute('aria-pressed', String(!!day.value && dateOf(b) === day.value)));
+        if (!/^2\d{3}-\d\d-\d\d$/.test(day.value)) { out.innerHTML = hint; return; }
+        if (day.value < today) { out.replaceChildren(el('p', te ? 'ఈ తేదీ గడిచిపోయింది.' : 'This date has passed.')); return; }
+        const up = festivals.brahmotsavam.upcoming, v = day.value;
+        const f = !up || v > up.end ? 'none' : v >= up.start ? 'on' : 'set';
+        const c = dayCard(dayPlan(hours, v), te, v, f), dl = el('dl'), ul = el('ul');
+        c.rows.forEach(([a, b]) => dl.append(el('dt', a), el('dd', b)));
+        c.notes.forEach((t) => ul.append(el('li', t)));
+        out.replaceChildren(el('h3', c.title), dl, ul);
       };
+      picks.forEach((b) => b.addEventListener('click', () => { day.value = dateOf(b); show(); }));
       day.addEventListener('change', show);
+      day.addEventListener('input', show);
       show();
     }
   </script>

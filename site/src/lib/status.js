@@ -34,6 +34,7 @@ export function dayPlan(hours, date) {
 /**
  * state: open | soon (closing within 30 minutes) | unsure | closed
  * until: when it closes, or when it is next surely open (null if not within two weeks)
+ * dawn: true when worship may start before the listed hour, as it does in Dhanurmasam
  * inDays: 0 when `until` is today, 1 for tomorrow, and so on
  */
 export function status(hours, instant = new Date()) {
@@ -49,7 +50,11 @@ export function status(hours, instant = new Date()) {
   }
   for (let i = 0; i < 15; i++) {
     const next = dayPlan(hours, addDays(date, i)).slots.find((s) => s.sure && (i > 0 || mins(s.open) > minutes));
-    if (next) return { state: now ? 'unsure' : 'closed', until: next.open, inDays: i, date: addDays(date, i), special };
+    if (next) {
+      const day = addDays(date, i);
+      const dawn = !now && i < 2 && mins(next.open) < 8 * 60 && dhanurmasamOn(day) && !dayPlan(hours, day).special;
+      return { state: now ? 'unsure' : 'closed', until: next.open, inDays: i, date: day, dawn, special };
+    }
   }
   return { state: now ? 'unsure' : 'closed', until: null, inDays: 0, special };
 }
@@ -63,7 +68,8 @@ export function festivalState(upcoming, instant = new Date()) {
 }
 
 /** Dhanurmasam follows the sun. Its first and last day can shift, so the edges are left out. */
-export function isDhanurmasam(instant = new Date()) {
-  const md = indiaNow(instant).date.slice(5);
-  return md >= '12-17' || md <= '01-13';
-}
+export const dhanurmasamOn = (date) => date.slice(5) >= '12-17' || date.slice(5) <= '01-13';
+export const isDhanurmasam = (instant = new Date()) => dhanurmasamOn(indiaNow(instant).date);
+
+/** The dawn sunlight, on the dates every published source agrees on. */
+export const sunlightOn = (date) => date.slice(5) >= '12-23' || date.slice(5) <= '01-03';

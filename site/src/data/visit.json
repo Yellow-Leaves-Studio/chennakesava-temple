@@ -7,8 +7,8 @@
     { "en": "Parking", "te": "పార్కింగ్", "fact": null }
   ],
   "access": [
-    { "en": "Steps and ramps", "te": "మెట్లు, ర్యాంపులు", "fact": null },
-    { "en": "Separate queue", "te": "ప్రత్యేక వరుస", "fact": null },
+    { "en": "Ramps", "te": "ర్యాంపులు", "fact": null },
+    { "en": "A separate queue", "te": "ప్రత్యేక వరుస", "fact": null },
     { "en": "Places to sit", "te": "కూర్చునే చోటు", "fact": null },
     { "en": "Toilets", "te": "మరుగుదొడ్లు", "fact": null }
   ]

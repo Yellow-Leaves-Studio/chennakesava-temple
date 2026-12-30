@@ -5,26 +5,29 @@ import festivals from '../data/festivals.json';
 import { festivalState } from '../lib/status.js';
 import { longDate } from '../lib/words.js';
 import { base } from '../lib/site.js';
-const { te } = Astro.props;
+const { te, small = false } = Astro.props;
 const L = (en, t) => (te ? t : en);
-const up = festivals.brahmotsavam.upcoming;
+const { upcoming: up, last } = festivals.brahmotsavam;
 const now = festivalState(up);
+const main = last.days.find((x) => x.main).date;
+const lastDay = longDate(main, te, { day: 'numeric', month: 'long' });
+const T = small ? 'h3' : 'p', k = small ? '' : 'key';
 ---
 <div data-fest="none" hidden={now !== 'none'}>
-  <h2 class="lab">{L('Next big festival', 'తదుపరి పెద్ద పండుగ')}</h2>
-  <p class="key">{L('Rathotsavam', 'రథోత్సవం')}</p>
-  <p>{L('The chariot day. Usually in April; the next date is not announced yet.', 'రథంపై ఊరేగింపు. సాధారణంగా ఏప్రిల్‌లో. తదుపరి తేదీ ఇంకా ప్రకటించలేదు.')}</p>
+  <p class="lab">{L('Next big festival', 'తదుపరి పెద్ద పండుగ')}</p>
+  <T class={k}>{L('Rathotsavam, the chariot day', 'రథోత్సవం')}</T>
+  <p>{L(`Usually in April. In ${last.year} it was ${lastDay}.`, `సాధారణంగా ఏప్రిల్‌లో. ${last.year}లో ${lastDay}న జరిగింది.`)}{' '}{small ? L('Next date not announced.', 'తదుపరి తేదీ ప్రకటించలేదు.') : L('The next date is not announced, so please do not book travel yet.', 'తదుపరి తేదీ ఇంకా ప్రకటించలేదు. అప్పటివరకు ప్రయాణ టికెట్లు బుక్ చేసుకోవద్దు.')}</p>
 </div>
 {up && <>
   <div data-fest="set" hidden={now !== 'set'}>
-    <h2 class="lab">{L('Next big festival', 'తదుపరి పెద్ద పండుగ')}</h2>
-    <p class="key">{L('Rathotsavam', 'రథోత్సవం')}</p>
-    <p>{L('The chariot day', 'రథంపై ఊరేగింపు')}: {longDate(up.rathotsavam, te)}</p>
-    <p><a class="btn" href={`${base}/rathotsavam.ics`}>{L('Add to my calendar', 'నా క్యాలెండర్‌లో చేర్చు')}</a></p>
+    <p class="lab">{L('Next big festival', 'తదుపరి పెద్ద పండుగ')}</p>
+    <T class={k}>{L('Rathotsavam, the chariot day', 'రథోత్సవం')}</T>
+    <p>{longDate(up.rathotsavam, te)}</p>
+    {!small && <a class="btn" href={`${base}/rathotsavam.ics`}>{L('Add to my calendar', 'నా క్యాలెండర్‌లో చేర్చు')}</a>}
   </div>
   <div data-fest="on" hidden={now !== 'on'}>
-    <h2 class="lab">{L('Happening now', 'ఇప్పుడు జరుగుతున్నాయి')}</h2>
-    <p class="key">{L('Brahmotsavam', 'బ్రహ్మోత్సవాలు')}</p>
+    <p class="lab">{L('Happening now', 'ఇప్పుడు జరుగుతున్నాయి')}</p>
+    <T class={k}>{L('Brahmotsavam', 'బ్రహ్మోత్సవాలు')}</T>
     <p>{L(`Until ${longDate(up.end)}. The chariot day is ${longDate(up.rathotsavam)}.`, `${longDate(up.end, te)} వరకు. రథోత్సవం: ${longDate(up.rathotsavam, te)}.`)}</p>
   </div>
 </>}

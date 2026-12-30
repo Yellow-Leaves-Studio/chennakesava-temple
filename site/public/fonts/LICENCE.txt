@@ -1,2 +1,3 @@
 Anek Telugu and Baloo Tammudu 2 are by Ek Type, under the SIL Open Font License 1.1.
 https://openfontlicense.org
+Changed for this site: subset by script, and the vertical metrics adjusted so letters sit centred in the line.

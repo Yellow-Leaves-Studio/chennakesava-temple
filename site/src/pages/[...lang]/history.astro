@@ -2,39 +2,47 @@
 import Base from '../../layouts/Base.astro';
 import Pic from '../../components/Pic.astro';
 import stone from '../../assets/stone.jpg';
+import { Image } from 'astro:assets';
+import hall from '../../assets/hall.jpg';
 import Tower from '../../components/Tower.astro';
-import { langs } from '../../lib/site.js';
+import { langs, ETV } from '../../lib/site.js';
 export const getStaticPaths = langs;
 const te = Astro.params.lang === 'te';
-const jump = [['milkmaid', 'The milkmaid'], ['kesi', 'The demon Kesi'], ['tower', 'The tower'], ['inscriptions', 'The inscriptions'], ['sunlight', 'The winter sunlight']];
+const L = (en, t) => (te ? t : en);
+const jump = [['milkmaid', 'The milkmaid', 'గొల్లభామ'], ['kesi', 'The demon Kesi', 'కేశి రాక్షసుడు'], ['tower', 'The tower', 'గోపురం'], ['inscriptions', 'The inscriptions', 'శాసనాలు'], ['sunlight', 'The winter sunlight', 'సూర్యకిరణాలు']];
+const cut = [['1533', 'The tolls and income of two villages', 'రెండు గ్రామాల సుంకాలు, ఆదాయం'], ['1552', 'Ten villages in one grant, at a lunar eclipse', 'చంద్రగ్రహణ సమయంలో ఒకేసారి పది గ్రామాలు'], ['1554', 'A village, to pay for the twelve sankrantis, the days the sun enters a new sign', 'ఏడాదిలో పన్నెండు సంక్రాంతుల ఉత్సవాల కోసం ఒక గ్రామం']];
 ---
-<Base page="history" te={te} title="History | Chennakesava Swamy Temple, Markapuram"
-  description="The milkmaid Marika, the demon Kesi, the nine-storey tower, the 16th-century inscriptions and the winter sunlight at Markapuram’s temple.">
-  <div lang="en">
-    <div class="band tall"><div class="w">
-      <div class="tx"><h1>History</h1><p>A milkmaid, a demon, nine storeys and nine inscriptions</p></div>
-      <Tower alt="The top storeys of the temple tower, crowned with copper pots" sizes="500px" />
-    </div></div>
-    <div class="w body">
-      <div class="stack">
-        {te && <p class="note" lang="te">ఈ పేజీ ప్రస్తుతం ఆంగ్లంలో మాత్రమే ఉంది. తెలుగు త్వరలో.</p>}
-        <nav class="jump" aria-label="On this page">{jump.map(([id, t]) => <a href={`#${id}`}>{t}</a>)}</nav>
-      </div>
-      <section class="sec" id="milkmaid"><h2>The milkmaid who named the town</h2><p class="lead">Marika offered milk to Vishnu and was blessed with a son. She built a small temple in thanks. The town around it became Marikapuram, then Markapuram.</p></section>
-      <section class="sec" id="kesi"><h2>The demon Kesi</h2><p>In the temple’s legend, Kesi troubled the sages who prayed beside the Gundlakamma river. Vishnu sent the serpent Adisesha to kill him, then stayed here at the sage Markandeya’s request.</p></section>
-      <section class="sec" id="tower"><h2>The tower</h2><div class="pair">
-        <div class="stack"><p>Nine storeys, reported as 135 feet tall. The carved stone at the bottom is older than the painted storeys above it.</p>
-          <h3>When was the upper part built?</h3>
-          <table><tbody>
-            <tr><th scope="row">1837</th><td>Several temple websites</td></tr>
-            <tr><th scope="row">1929</th><td>By a devotee named Lingaraju, says <a href="https://www.etvbharat.com/te/spiritual/markapuram-chennakesava-swamy-brahmotsavam-garuda-seva-details-ten26040803555">ETV Bharat, 2026</a></td></tr>
-          </tbody></table><p class="sm mute">We do not know which is right.</p></div>
-        <Pic src={stone} alt="Weathered stone carvings of pillars and small figures" caption="The old carved stone at the base" sizes="(max-width: 860px) 100vw, 340px" />
-      </div></section>
-      <section class="sec" id="inscriptions"><h2>What people wrote on the walls</h2><div class="stack"><p>Nine records from 1533 to 1569 have been published. Some of what they gave the temple:</p>
-        <table><tbody><tr><th scope="row">1533</th><td>The tolls and income of two villages</td></tr><tr><th scope="row">1552</th><td>Ten villages in one grant, at a lunar eclipse</td></tr><tr><th scope="row">1554</th><td>A village, to pay for the twelve sankrantis, the days the sun enters a new sign</td></tr></tbody></table>
-        <p class="sm mute">South Indian Inscriptions, volume 16.</p></div></section>
-      <section class="sec" id="sunlight"><h2>The winter sunlight</h2><p class="lead">For about twenty minutes at dawn, sunlight reaches the deity. Published dates differ, and all of them include 23 December to 3 January.</p></section>
-    </div>
+<Base page="history" te={te} title={L('History | Chennakesava Swamy Temple, Markapuram', 'చరిత్ర | చెన్నకేశవ స్వామి ఆలయం, మార్కాపురం')}
+  description={L('The milkmaid Marika, the demon Kesi, the nine-storey tower, the 16th-century inscriptions and the winter sunlight at Markapuram’s temple.', 'గొల్లభామ మారిక, కేశి రాక్షసుడు, తొమ్మిది అంతస్తుల గోపురం, 16వ శతాబ్దపు శాసనాలు, శీతాకాలపు సూర్యకిరణాలు.')}>
+  <div class="silk band tall"><div class="w grid">
+    <div class="top"><h1>{L('History', 'చరిత్ర')}</h1><p class="lead">{L('Two legends, nine storeys, and gifts written on the walls', 'రెండు పురాణ కథలు, తొమ్మిది అంతస్తులు, గోడలపై దానాల శాసనాలు')}</p>
+      <nav class="jump" aria-label={L('On this page', 'ఈ పేజీలో')}>{jump.map(([id, en, t]) => <a href={`#${id}`}>{L(en, t)}</a>)}</nav></div>
+    <div class="side"><Tower alt={L('The top storeys of the temple tower, crowned with copper pots', 'రాగి కలశాలతో గోపురం పై అంతస్తులు')} sizes="470px" /></div>
+  </div></div>
+  <div class="edge"></div>
+  <section class="pale legends"><div class="w">
+    <article id="milkmaid"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M44 16h32M48 16c2 12 2 16-4 22-18 12-24 24-24 38 0 20 16 32 40 32s40-12 40-32c0-14-6-26-24-38-6-6-6-10-4-22" /><path d="M22 66c10-7 18 7 28 0s18 7 28 0 14 5 20 0M36 90h48" /></svg>
+      <span class="lab legend">{L('Legend', 'పురాణ కథ')}</span><h2>{L('The milkmaid who named the town', 'ఊరికి పేరిచ్చిన గొల్లభామ')}</h2><p>{L('Marika offered milk to Vishnu and was blessed with a son. She built a small temple in thanks. The town around it became Marikapuram, then Markapuram.', 'మారిక విష్ణువుకు పాలు సమర్పించి కుమారుడిని పొందింది. కృతజ్ఞతగా చిన్న ఆలయం కట్టింది. దాని చుట్టూ పెరిగిన ఊరు మారికాపురం, తర్వాత మార్కాపురం అయింది.')}</p></article>
+    <article id="kesi"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 98c0-9 20-14 46-14s46 5 46 14-20 12-46 12-46-3-46-12zM24 86c0-9 14-14 36-14s36 5 36 14M34 74c0-8 10-12 26-12s26 4 26 12M52 62c0-9 2-14-4-20-9-9-9-20 0-26 7-5 17-5 24 0 9 6 9 17 0 26-6 6-4 11-4 20" /><path d="M54 28v1M66 28v1M60 38v7l-4 5M60 45l4 5" /></svg>
+      <span class="lab legend">{L('Legend', 'పురాణ కథ')}</span><h2>{L('The demon Kesi', 'కేశి రాక్షసుడు')}</h2><p>{L('Kesi troubled the sages who prayed beside the Gundlakamma river. Vishnu sent the serpent Adisesha to kill him, then stayed here at the sage Markandeya’s request.', 'గుండ్లకమ్మ నది ఒడ్డున తపస్సు చేసే మునులను కేశి బాధించేవాడు. అతన్ని సంహరించడానికి విష్ణువు ఆదిశేషుని పంపాడు. మార్కండేయ మహర్షి కోరికపై ఇక్కడే కొలువయ్యాడు.')}</p></article>
+  </div></section>
+  <div class="w body">
+    <section class="sec grid" id="tower"><h2>{L('The tower', 'గోపురం')}</h2><div class="pair">
+      <div class="stack"><p>{L('Nine storeys, reported as 135 feet tall. The carved stone at the bottom is older than the painted storeys above it.', 'తొమ్మిది అంతస్తులు, ఎత్తు 135 అడుగులని చెబుతారు. కింది రాతి భాగం పైన ఉన్న అంతస్తుల కంటే పాతది.')}</p>
+        <h3>{L('When was it built?', 'ఎప్పుడు కట్టారు?')}</h3>
+        <table class="years"><tbody>
+          <tr><th scope="row">1405</th><td>{L('Built between 1405 and 1459 under the Vijayanagara rulers, say most accounts', '1405 – 1459 మధ్య విజయనగర రాజుల కాలంలో కట్టారని ఎక్కువ మంది చెబుతారు')}</td></tr>
+          <tr><th scope="row">1529</th><td>{L('Finished by Achyuta Devaraya, says', 'అచ్యుత దేవరాయలు పూర్తి చేశారు:')} <a href={ETV}>{L('ETV Bharat, 2026', 'ఈటీవీ భారత్, 2026')}</a></td></tr>
+          <tr><th scope="row">1837</th><td>{L('Upper storeys added, say several temple websites', 'పై అంతస్తులు కట్టారని పలు ఆలయ వెబ్‌సైట్లు చెబుతాయి')}</td></tr>
+          <tr><th scope="row">1929</th><td>{L('Or the tower was built then by a devotee named Lingaraju, says ETV Bharat', 'లేదా లింగరాజు అనే భక్తుడు అప్పుడు గోపురం కట్టించారు: ఈటీవీ భారత్')}</td></tr>
+        </tbody></table><p>{L('Many accounts also credit King Krishnadevaraya, who ruled later, from 1509 to 1529. We do not know which dates are right.', 'కృష్ణదేవరాయలు కట్టించారని కూడా చాలా మంది చెబుతారు. కానీ ఆయన పాలించింది 1509 – 1529 మధ్య. ఏ తేదీలు సరైనవో మాకు తెలియదు.')}</p></div>
+      <Pic src={stone} alt={L('Weathered stone carvings of pillars and small figures', 'స్తంభాలు, చిన్న బొమ్మలతో పాత రాతి శిల్పం')} caption={L('The old carved stone at the base', 'అడుగున ఉన్న పాత రాతి శిల్పం')} sizes="(max-width: 860px) 100vw, 300px" />
+    </div></section>
   </div>
+  <section class="stone" id="inscriptions"><div class="w">
+    <h2>{L('What people wrote on the walls', 'గోడలపై రాసిన దానాలు')}</h2>
+    <ul class="cut">{cut.map(([y, en, t]) => <li><span class="big">{y}</span><p>{L(en, t)}</p></li>)}</ul>
+    <p class="sm">{L('Three of nine records, dated 1533 to 1569, published in South Indian Inscriptions, volume 16.', '1533 – 1569 మధ్య తొమ్మిది శాసనాల్లో మూడు. మూలం: సౌత్ ఇండియన్ ఇన్‌స్క్రిప్షన్స్, 16వ సంపుటి.')}</p>
+  </div></section>
+  <section class="sun" id="sunlight"><Image class="bg" src={hall} alt="" widths={[900, 1500, 1920]} sizes="100vw" quality={78} /><div class="w"><h2>{L('The winter sunlight', 'శీతాకాలపు సూర్యకిరణాలు')}</h2><p class="lead">{L('For about twenty minutes at dawn, sunlight is said to reach the deity. Most accounts say from 16 December to 14 January. One says 23 December to 3 January, between 6:40 and 7:00 AM.', 'తెల్లవారుజామున సుమారు ఇరవై నిమిషాలు సూర్యకిరణాలు స్వామివారిని తాకుతాయని చెబుతారు. డిసెంబర్ 16 నుంచి జనవరి 14 వరకు అని ఎక్కువ మంది, డిసెంబర్ 23 నుంచి జనవరి 3 వరకు ఉదయం 6:40 – 7:00 మధ్య అని ఒకరు రాశారు.')}</p><p class="sm">{L('The hall in this picture is a computer model.', 'ఈ చిత్రంలోని మండపం కంప్యూటర్ నమూనా.')}</p></div></section>
 </Base>

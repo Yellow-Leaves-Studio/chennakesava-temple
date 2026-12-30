@@ -3,25 +3,39 @@ import Base from '../../../layouts/Base.astro';
 import Next from '../../../components/Next.astro';
 import festivals from '../../../data/festivals.json';
 import { longDate } from '../../../lib/words.js';
-import { link, langs } from '../../../lib/site.js';
+import { link, langs, ETV, JYOTHY } from '../../../lib/site.js';
+import Flower from '../../../components/Flower.astro';
+import { Image } from 'astro:assets';
+import night from '../../../assets/night.jpg';
 export const getStaticPaths = langs;
 const te = Astro.params.lang === 'te';
 const L = (en, t) => (te ? t : en);
 const { last } = festivals.brahmotsavam;
+const cars = [
+  [L('Before Krishnadevaraya', 'కృష్ణదేవరాయల కంటే ముందు'), L('A stone chariot', 'రాతి రథం')],
+  [L('1509 to 1529', '1509 – 1529'), L('King Krishnadevaraya has a square wooden chariot made', 'కృష్ణదేవరాయలు కొయ్యతో చతురస్ర రథం చేయించారు')],
+  ['1804', L('It has worn out. The village accountant and devotees replace it', 'పాత రథం శిథిలమైంది. ఊరి కరణం, భక్తులు కొత్తది చేయించారు')],
+  [L('A century later', 'శతాబ్దం తర్వాత'), L('That one wears out too, and devotees build another', 'అదీ శిథిలమైంది. భక్తులు మరొకటి చేయించారు')],
+  [L('2005 to 2007', '2005 – 2007'), L('A new chariot is built with donations', 'విరాళాలతో కొత్త రథం చేయించారు')],
+];
 ---
 <Base page="festivals/brahmotsavam" te={te} title={L('Brahmotsavam and Rathotsavam | Chennakesava Swamy Temple', 'బ్రహ్మోత్సవాలు, రథోత్సవం | చెన్నకేశవ స్వామి ఆలయం')}
   description={L('When Brahmotsavam and the chariot festival happen at Markapuram, and what each day looks like.', 'మార్కాపురం బ్రహ్మోత్సవాలు, రథోత్సవం: ఎప్పుడు, ఏ రోజు ఏం జరుగుతుంది.')}>
-  <div class="band"><div class="w">
-    <div><h1>{L('Brahmotsavam', 'బ్రహ్మోత్సవాలు')}</h1><p><a href={link('festivals', te)}>{L('Back to all festivals', 'అన్ని పండుగలకు తిరిగి')}</a></p></div>
-    <div class="fact"><Next te={te} /></div>
+  <div class="silk band scene tallscene"><Image class="bg" src={night} alt="" widths={[900, 1500, 2200]} sizes="100vw" quality={80} loading="eager" fetchpriority="high" /><div class="w grid">
+    <div class="top"><h1>{L('Brahmotsavam', 'బ్రహ్మోత్సవాలు')}</h1>
+      <div class="fact"><Next te={te} /></div></div>
   </div></div>
+  <div class="edge"></div>
   <div class="w body">
-    <section class="stack"><h2>{L(`How the days went in ${last.year}`, `${last.year}లో ఏ రోజు ఏం జరిగింది`)}</h2>
-      <p>{L('These dates are past. The order is much the same each year, but the dates change.', 'ఈ తేదీలు గడిచిపోయాయి. తేదీలు ప్రతి ఏడాది మారతాయి.')}</p>
-      <div class="days">{last.days.map((x) => <div class={x.main ? 'main' : ''}><b>{longDate(x.date, te, { day: 'numeric', month: 'long' })}</b><span>{L(x.en, x.te)}</span>{x.main && <span class="on">{L('Main day', 'ముఖ్యమైన రోజు')}</span>}</div>)}</div>
-      <p class="sm mute">{L('Source', 'మూలం')}: <a href="https://www.etvbharat.com/te/spiritual/markapuram-chennakesava-swamy-brahmotsavam-garuda-seva-details-ten26040803555">{L('ETV Bharat, April 2026', 'ఈటీవీ భారత్, ఏప్రిల్ 2026')}</a></p></section>
-    <section class="sec"><h2>{L('Coming for the chariot', 'రథోత్సవానికి వస్తున్నారా')}</h2>
-      <div class="stack"><p class="lead">{L('Over a lakh people have come in past years. Expect full streets and a slow walk from the bus stand.', 'గతంలో లక్షకు పైగా భక్తులు వచ్చారు. రద్దీ ఎక్కువగా ఉంటుంది.')}</p>
-      <p><a class="btn" href={link('visit', te)}>{L('Plan your visit', 'సందర్శన వివరాలు')}</a></p></div></section>
+    <section><h2>{L(`How the days went in ${last.year}`, `${last.year}లో ఏ రోజు ఏం జరిగింది`)}</h2>
+      <p style="margin-top:16px">{L('These dates are past. The order is much the same each year, but the dates change.', 'ఈ తేదీలు గడిచిపోయాయి. క్రమం దాదాపు ప్రతి ఏడాది ఒకేలా ఉంటుంది, తేదీలు మారతాయి.')}</p>
+      <ol class="rope">{last.days.map((x) => <li class={x.main ? 'main' : ''}><Flower /><b class="big">{longDate(x.date, te, { day: 'numeric', month: 'long' })}</b><p>{L(x.en, x.te)}</p>{x.main && <span class="tag">{L('Main day', 'ముఖ్యమైన రోజు')}</span>}</li>)}</ol>
+      <p class="sm mute" style="margin-top:32px">{L('Source', 'మూలం')}: <a href={ETV}>{L('ETV Bharat, April 2026', 'ఈటీవీ భారత్, ఏప్రిల్ 2026')}</a>. {L('The picture above is a computer model.', 'పై చిత్రం కంప్యూటర్ నమూనా.')}</p></section>
   </div>
+  <section class="stone"><div class="w"><h2>{L('Five chariots before the silver one', 'వెండి రథం కంటే ముందు ఐదు రథాలు')}</h2>
+    <ol class="cars">{cars.map(([a, b]) => <li><b class="big">{a}</b><p>{b}</p></li>)}</ol>
+    <p class="sm">{L('As told by', 'మూలం:')} <a href={JYOTHY}>{L('Andhra Jyothy, 2023', 'ఆంధ్రజ్యోతి, 2023')}</a>. {L('The silver chariot is for', 'వెండి రథం')} <a href={link('festivals', te)}>{L('Ratha Saptami', 'రథసప్తమి')}</a>{L('.', ' కోసం.')}</p></div></section>
+  <section class="pale"><div class="w grid sec"><h2>{L('Coming for the chariot', 'రథోత్సవానికి వస్తున్నారా')}</h2>
+    <div class="stack"><p class="lead">{L('Over a lakh people have come in past years. Expect full streets and a slow walk from the bus stand.', 'గతంలో లక్షకు పైగా భక్తులు వచ్చారు. వీధులు కిక్కిరిసి ఉంటాయి. బస్టాండ్ నుంచి నెమ్మదిగా నడవాల్సి ఉంటుంది.')}</p>
+    <p><a class="btn" href={link('visit', te)}>{L('Plan your visit', 'సందర్శన వివరాలు')}</a> <a class="go" style="margin-left:16px" href={link('festivals', te)}>{L('All festivals', 'అన్ని పండుగలు')}</a></p></div></div></section>
 </Base>

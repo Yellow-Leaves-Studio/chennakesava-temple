@@ -1,8 +1,10 @@
 ---
-const { te } = Astro.props;
+import hours from '../data/hours.json';
+import { link } from '../lib/site.js';
+const { te, more = false } = Astro.props;
 const L = (en, t) => (te ? t : en);
 ---
-<h2 class="lab">{L('Today at the temple', 'ఈ రోజు ఆలయంలో')}</h2>
-<p class="key" role="status" data-status>{L('Open mornings and evenings', 'ఉదయం, సాయంత్రం తెరిచి ఉంటుంది')}</p>
+<h2 class="lab">{hours.confirmedByTemple ? L('Today at the temple', 'ఈ రోజు ఆలయంలో') : L('Today, from public sources, not the temple', 'ఈ రోజు. ఆలయం ధ్రువీకరించని సమాచారం')}</h2>
+<p class="key st" role="status" data-status>{L('Open mornings and evenings', 'ఉదయం, సాయంత్రం తెరిచి ఉంటుంది')}</p>
 <p data-why hidden></p>
-<p>{L('Morning 6:00 to 12:00. Evening 5:00 to 8:30. It may be closed in between.', 'ఉదయం 6:00 – 12:00. సాయంత్రం 5:00 – 8:30. మధ్యలో మూసి ఉండవచ్చు.')}</p>
+<p><span data-hours>{L('6:00 AM to 12 noon and 5:00 PM to 8:30 PM. May be closed in between.', 'ఉదయం 6:00 – మధ్యాహ్నం 12:00, సాయంత్రం 5:00 – రాత్రి 8:30. మధ్యలో మూసి ఉండవచ్చు.')}</span>{more && <>{' '}<a href={link('visit', te)}>{L('All hours', 'అన్ని సమయాలు')}</a></>}</p>

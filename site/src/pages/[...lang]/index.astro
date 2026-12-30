@@ -1,42 +1,81 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Next from '../../components/Next.astro';
-import Tower from '../../components/Tower.astro';
-import Pic from '../../components/Pic.astro';
 import Today from '../../components/Today.astro';
+import { Image } from 'astro:assets';
+import towerImg from '../../assets/tower.webp';
+import mandala from '../../assets/mandala.svg?url';
 import kalasas from '../../assets/kalasas.jpg';
 import vishnu from '../../assets/vishnu.jpg';
 import krishna from '../../assets/krishna.jpg';
-import { link, langs, MAP } from '../../lib/site.js';
+import '../../styles/walk.css';
+import festivals from '../../data/festivals.json';
+import { longDate } from '../../lib/words.js';
+import { indiaNow } from '../../lib/status.js';
+import { base, link, langs, MAP } from '../../lib/site.js';
 export const getStaticPaths = langs;
 const te = Astro.params.lang === 'te';
 const L = (en, t) => (te ? t : en);
+const ratha = festivals.rathaSaptami, past = indiaNow().date > ratha;
 const pics = [
-  [kalasas, 'Nine copper kalasas, the pots that crown the tower', 'గోపురం పైన రాగి కలశాలు'],
-  [vishnu, 'Vishnu resting on the serpent, above the lowest window', 'కింది కిటికీ పైన శేషశయన విష్ణువు'],
-  [krishna, 'Krishna with a cow, near the lower right corner', 'కింద కుడివైపు, ఆవుతో కృష్ణుడు'],
+  [kalasas, 50, 4, 'At the very top', 'గోపురం శిఖరం', 'Nine copper kalasas, the pots that crown a temple tower', 'తొమ్మిది రాగి కలశాలు'],
+  [vishnu, 50, 83, 'Above the lowest doorway', 'కింది ద్వారం పైన', 'Vishnu resting on the serpent', 'శేషశయన విష్ణువు'],
+  [krishna, 81, 94, 'Lower right', 'కింద కుడివైపు', 'Krishna with a cow', 'ఆవుతో కృష్ణుడు'],
 ];
+const still = (n, size) => `${base}/walk/${size}/still-${n}.webp`;
+const chapters = [L('Start', 'మొదలు'), L('Nine storeys', 'తొమ్మిది అంతస్తులు'), L('The top', 'శిఖరం'), L('Through the gate', 'లోపలికి'), L('Winter sunlight', 'సూర్యకిరణాలు'), L('Festival night', 'రథోత్సవం'), L('Hours and directions', 'సమయాలు, దారి')];
 ---
 <Base page="" te={te} home
   title={L('Chennakesava Swamy Temple, Markapuram: hours and festivals', 'చెన్నకేశవ స్వామి ఆలయం, మార్కాపురం: సమయాలు, పండుగలు')}
   description={L('Is the temple open now? Hours, directions, festival dates and the story of Sri Lakshmi Chennakesava Swamy Temple in Markapuram, Andhra Pradesh.', 'మార్కాపురం శ్రీ లక్ష్మీ చెన్నకేశవ స్వామి దేవస్థానం: దర్శన సమయాలు, దారి, పండుగలు, చరిత్ర.')}>
-  <div class="strip w">
-    <div><Today te={te} /></div>
-    <div class="next"><Next te={te} /><a class="go" href={link('festivals', te)}>{L('All festivals', 'అన్ని పండుగలు')}</a></div>
-    <a class="btn" href={MAP}>{L('Get directions', 'దారి చూడండి')}</a>
-  </div>
-  <div class="band hero"><div class="w">
-    <Tower alt={L('The ivory temple tower, nine storeys covered in carved figures', 'శిల్పాలతో నిండిన తొమ్మిది అంతస్తుల ఆలయ గోపురం')} />
-    <div class="tx">
-      <div class="name"><h1>{L('Sri Lakshmi Chennakesava Swamy Temple', 'శ్రీ లక్ష్మీ చెన్నకేశవ స్వామి దేవస్థానం')}</h1>
-      <p>{L('Markapuram, Andhra Pradesh', 'మార్కాపురం, ఆంధ్రప్రదేశ్')}</p></div>
-      <div class="tale"><h2>{L('The town is named after a milkmaid', 'ఊరి పేరు వెనుక ఒక గొల్లభామ')}</h2>
-      <p>{L('Marika offered milk to Vishnu and was blessed with a son. She built a temple in thanks, and the town around it took her name.', 'మారిక విష్ణువుకు పాలు సమర్పించి కుమారుడిని పొందింది. కృతజ్ఞతగా ఆలయం కట్టింది. ఆమె పేరే ఊరికి వచ్చింది.')}</p>
-      <a class="go" href={link('history', te)}>{L('Read the history', 'చరిత్ర చదవండి')}</a></div>
+  <script is:inline>(() => { try { if (!location.hash && !scrollY && !sessionStorage.seen && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) document.documentElement.classList.add('opening'); sessionStorage.seen = 1; } catch {} })()</script>
+  <div class="walk" id="walk" data-src={`${base}/walk/`}>
+    <div class="track"><div class="stage">
+      <div class="sky"></div>
+      <img class="mandala" src={mandala} alt="" width="1000" height="1000" />
+      <div class="word" aria-hidden="true"><span>{L('Chenna', 'చెన్న')}</span><span>{L('kesava', 'కేశవ')}</span></div>
+      <picture class="poster"><source media="(max-aspect-ratio: 4/5)" srcset={still(0, 'tall')} width="720" height="1520" /><img src={still(0, 'wide')} width="1600" height="900" fetchpriority="high" alt={L('The nine-storey ivory temple tower and its striped outer wall', 'తొమ్మిది అంతస్తుల ఆలయ గోపురం, చారల ప్రహరీ గోడ')} /></picture>
+      <canvas class="film" aria-hidden="true"></canvas>
+      <div class="shade"></div><div class="veil"></div>
+    </div></div>
+    <div class="load" aria-hidden="true">
+      <img class="mandala" src={mandala} alt="" width="1000" height="1000" />
+      <svg class="lamp" viewBox="-60 -90 120 130"><circle class="dark" r="88" cy="-26" /><circle class="glow" r="58" cy="-38" /><path class="flame" d="M0-82C16-58 19-44 13-32C9-23-9-23-13-32C-19-44-16-58 0-82Z" /><path class="heart" d="M0-60C7-48 9-41 6-34C3-29-3-29-6-34C-9-41-7-48 0-60Z" /><path class="bowl" d="M-46-22C-20-14 20-14 46-22C42 4 22 16 0 16C-22 16-42 4-46-22Z" /><path class="rim" d="M-46-22C-20-32 20-32 46-22C20-14-20-14-46-22Z" /><path class="bowl" d="M-14 15H14L22 28H-22Z" /></svg>
+      <p>{L('Lighting the lamp', 'దీపం వెలిగిస్తున్నాం')}</p>
     </div>
-  </div></div>
-  <section class="w body"><div class="stack">
-    <h2>{L('What to look for on the tower', 'గోపురంపై చూడవలసినవి')}</h2>
-    <div class="three">{pics.map(([src, en, t]) => <Pic src={src} caption={L(en, t)} />)}</div>
+    <section class="ch c0" id="start"><div class="hold">
+      <div class="who"><h1>{L('Sri Lakshmi Chennakesava Swamy Temple', 'శ్రీ లక్ష్మీ చెన్నకేశవ స్వామి దేవస్థానం')}</h1><p>{L('Markapuram, Andhra Pradesh', 'మార్కాపురం, ఆంధ్రప్రదేశ్')}</p></div>
+      <p class="hint"><span class="scroll">{L('Scroll to climb the tower', 'గోపురం ఎక్కడానికి కిందికి జరపండి')}</span><a class="btn" href="#visit">{L('Hours and directions', 'సమయాలు, దారి')}</a></p>
+    </div></section>
+    {[
+      ['tower', <Fragment><p class="num" aria-hidden="true">9</p><h2>{L('Nine storeys', 'తొమ్మిది అంతస్తులు')}</h2><p>{L('Reported as 135 feet tall. The carved stone at the bottom is older than the painted storeys above it.', 'ఎత్తు 135 అడుగులని చెబుతారు. కింద ఉన్న రాతి భాగం, పైనున్న అంతస్తుల కంటే పాతది.')}</p><p><a class="go" href={link('history', te)}>{L('Read the history', 'చరిత్ర చదవండి')}</a></p></Fragment>, L('The lower storeys of the tower above its carved stone base', 'రాతి పునాదిపై గోపురం కింది అంతస్తులు')],
+      ['top', <Fragment><h2>{L('Nine copper pots at the very top', 'శిఖరంపై తొమ్మిది రాగి కలశాలు')}</h2><p>{L('They are called kalasas, and they crown a temple tower.', 'ఆలయ గోపురానికి ఇవే కిరీటం.')}</p></Fragment>, L('A row of nine copper pots along the roof of the tower', 'గోపురం పైకప్పుపై వరుసగా తొమ్మిది రాగి కలశాలు')],
+      ['gate', <Fragment><h2>{L('Through the gate', 'గోపురం దాటి లోపలికి')}</h2><p>{L('A golden flagpole, a hall of carved stone pillars, and the painted shrine behind it.', 'బంగారు రంగు ధ్వజస్తంభం, రాతి స్తంభాల మండపం, దాని వెనుక రంగుల విమానం.')}</p><p><a class="go" href={link('visit', te)}>{L('What to know before you go', 'వెళ్లే ముందు తెలుసుకోండి')}</a></p></Fragment>, L('The painted shrine, the pillared hall and the tower seen from inside the walls', 'ప్రహరీ లోపల రంగుల విమానం, మండపం, గోపురం')],
+      ['sunlight', <Fragment><h2>{L('Twenty minutes of sunlight', 'ఇరవై నిమిషాల సూర్యకిరణాలు')}</h2><p>{L('Each winter at dawn, sunlight is said to reach the deity. Most accounts say from 16 December to 14 January. One says 23 December to 3 January.', 'శీతాకాలంలో తెల్లవారుజామున సూర్యకిరణాలు స్వామివారిని తాకుతాయని చెబుతారు. డిసెంబర్ 16 నుంచి జనవరి 14 వరకు అని ఎక్కువ మంది, డిసెంబర్ 23 నుంచి జనవరి 3 వరకు అని ఒకరు రాశారు.')}</p></Fragment>, L('A hall of stone pillars with a polished floor, leading to a lit doorway', 'నున్నని నేలతో రాతి స్తంభాల మండపం, చివర వెలుగుతున్న ద్వారం')],
+      ['chariot', <Fragment><h2>{L('When the chariots come out', 'రథాలు బయటకు వచ్చే రోజులు')}</h2><div class="when"><h3>{L('Ratha Saptami, the silver chariot', 'రథసప్తమి, వెండి రథం')}</h3><p data-until={ratha} hidden={past}>{longDate(ratha, te)}{L(', by the calendar.', ' (పంచాంగం ప్రకారం).')}</p><p data-after={ratha} hidden={!past}>{L('Usually January or February.', 'సాధారణంగా జనవరి లేదా ఫిబ్రవరి.')}</p></div><Next te={te} small /><p><a class="go" href={link('festivals', te)}>{L('See the festivals', 'పండుగలు చూడండి')}</a></p></Fragment>, L('The silver chariot in front of the lit tower at night', 'రాత్రి దీపాల గోపురం ముందు వెండి రథం')],
+    ].map(([id, body, alt], i) => <section class={`ch c${i + 1}`} id={id}>
+      <picture class="still"><source media="(max-aspect-ratio: 4/5)" srcset={still(i + 1, 'tall')} width="720" height="1520" /><img src={still(i + 1, 'wide')} width="1600" height="900" loading="lazy" alt={alt} /></picture>
+      <div class="hold"><div class="txt">{body}</div></div>
+    </section>)}
+    <nav class="rail" aria-label={L('Parts of this page', 'ఈ పేజీలోని భాగాలు')}>{['start', 'tower', 'top', 'gate', 'sunlight', 'chariot', 'visit'].map((id, i) => <a href={`#${id}`} title={chapters[i]} aria-label={chapters[i]}><i></i></a>)}</nav>
+  </div>
+
+  <section class="come" id="visit"><div class="w">
+    <h2>{L('Come and see it', 'దర్శనానికి రండి')}</h2>
+    <div class="cols">
+      <div><Today te={te} more /></div>
+      <div><h3>{L('Getting here', 'ఎలా చేరుకోవాలి')}</h3><p>{L('Clock Tower Circle, Markapuram, Andhra Pradesh 523316', 'క్లాక్ టవర్ సెంటర్, మార్కాపురం, ఆంధ్రప్రదేశ్ 523316')}</p><p><a class="btn" href={MAP}>{L('Get directions', 'దారి చూడండి')}</a></p></div>
+      <div><h3>{L('The town is named after a milkmaid', 'ఊరి పేరు వెనుక ఒక గొల్లభామ')}</h3><p>{L('In a local legend, Marika offered milk to Vishnu and was blessed with a son. She built a temple in thanks.', 'మారిక విష్ణువుకు పాలు సమర్పించి కుమారుడిని పొందింది. కృతజ్ఞతగా ఆలయం కట్టింది. ఆమె పేరే ఊరికి వచ్చింది.')}</p><p><a class="go" href={link('history', te)}>{L('Read the history', 'చరిత్ర చదవండి')}</a></p></div>
+    </div>
   </div></section>
+  <section class="w body"><div>
+    <h2>{L('What to look for on the tower', 'గోపురంపై చూడవలసినవి')}</h2>
+    <div class="look">{pics.map(([src, x, y, where, whereTe, en, t]) => <figure>
+      <Image class="pic" src={src} alt="" widths={[260, 640]} sizes="(max-width: 860px) 130px, 320px" />
+      <figcaption><span class="spot" aria-hidden="true"><Image src={towerImg} alt="" width={90} /><i style={`--x:${x / 100};--y:${y / 100}`}></i></span>
+        <span><span class="sm mute">{L(where, whereTe)}</span><h3>{L(en, t)}</h3></span></figcaption>
+    </figure>)}</div>
+    <p class="model">{L('These three are photos. The walk above is a computer model made from photos: sizes and the layout inside the walls are estimates, the town around it is made up, the chariot’s wheels are a guess, and the carved figures are plain stand-ins.', 'ఈ మూడు ఫోటోలు. పైన కనిపించిన ఆలయం ఫోటోల ఆధారంగా చేసిన కంప్యూటర్ నమూనా: కొలతలు, లోపలి అమరిక అంచనా మాత్రమే. చుట్టూ ఉన్న ఊరు, రథ చక్రాలు ఊహించినవి. శిల్పాలు అసలు రూపాలు కావు.')}</p>
+  </div></section>
+  <script>import '../../lib/walk.js';</script>
 </Base>
