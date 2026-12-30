@@ -46,17 +46,17 @@ const schema = {
   <style is:inline set:html={fonts}></style>
   {home && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head>
-<body class={home ? 'onwalk' : ''}>
+<body class="onwalk">
   <a class="skip" href="#main">{L('Skip to content', 'నేరుగా సమాచారానికి')}</a>
   <div class="site">
-    <div class="cine" id="cine" data-base={base} aria-hidden="true"><img class="ring" src={mandala} alt="" width="800" height="800" loading="lazy" /><div class="wash"></div><div class="cv"></div></div>
+    <div class="cine" id="cine" data-base={base} aria-hidden="true"><div class="wash"></div><img class="ring" src={mandala} alt="" width="800" height="800" loading="lazy" /><div class="cv"></div><div class="over"></div></div>
     <header><div class="w">
       <a class="id" href={link('', te)}>{L('Chennakesava Swamy Temple', 'చెన్నకేశవ స్వామి ఆలయం')}</a>
       <nav aria-label={L('Main', 'ప్రధాన')}>
         {NAV.map(([p, en, t]) => <a href={link(p, te)} aria-current={section === p ? (page === p ? 'page' : 'true') : undefined}>{L(en, t)}</a>)}
       </nav>
       <a class="lang" lang={te ? 'en' : 'te'} hreflang={te ? 'en' : 'te'} href={link(page, !te)}>{te ? 'English' : 'తెలుగు'}</a>
-      {home && <a class="pill" href={link('visit', te)} data-status>{L('Open mornings and evenings', 'ఉదయం, సాయంత్రం తెరిచి ఉంటుంది')}</a>}
+      <a class="pill" href={link('visit', te)} data-status>{L('Open mornings and evenings', 'ఉదయం, సాయంత్రం తెరిచి ఉంటుంది')}</a>
     </div></header>
     <main id="main" class={home ? 'home' : ''}><slot /></main>
     <footer><div class="w grid">
@@ -133,8 +133,10 @@ const schema = {
     if (location.hash === '#probe') window.stage = stage;      // for the tests
     // every page starts here, whether the browser opened it or the temple stayed and only the words changed
     router(() => {
-      const end = new AbortController(), q = (s) => document.querySelector(s), walk = q('#walk'), win = q('[data-scene]'), box = q('[data-turn]'); te = document.documentElement.lang === 'te'; paint(); dayPicker();
-      if (box) startTurn(box, end.signal); if (walk) startWalk(walk, end.signal); const off = win && startScene(win, end.signal); return () => { end.abort(); off?.(); };
+      const end = new AbortController(), q = (s) => document.querySelector(s), walk = q('#walk'), solid = () => { for (const k of ['ink', 'past']) document.body.classList.toggle(k, scrollY > 30); }, win = q('[data-scene]'), box = q('[data-turn]'); te = document.documentElement.lang === 'te'; paint(); dayPicker();
+      if (!walk) { document.body.classList.add('float'); solid(); addEventListener('scroll', solid, { passive: true, signal: end.signal }); }      // the header Home has: clear at the top, gold once the page moves under it
+      if (box) setTimeout(() => end.signal.aborted || startTurn(box, end.signal), stage.gliding ? 1900 : 0);      // the chariot waits until the camera has come to rest
+      if (walk) startWalk(walk, end.signal); const off = win && startScene(win, end.signal); return () => { end.abort(); off?.(); };
     });
   </script>
 </body>

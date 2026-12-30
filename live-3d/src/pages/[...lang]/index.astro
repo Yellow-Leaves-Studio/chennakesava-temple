@@ -29,7 +29,7 @@ const chapters = [L('Start', 'మొదలు'), L('Nine storeys', 'తొమ్
 <Base page="" te={te} home
   title={L('Chennakesava Swamy Temple, Markapuram: hours and festivals', 'చెన్నకేశవ స్వామి ఆలయం, మార్కాపురం: సమయాలు, పండుగలు')}
   description={L('Is the temple open now? Hours, directions, festival dates and the story of Sri Lakshmi Chennakesava Swamy Temple in Markapuram, Andhra Pradesh.', 'మార్కాపురం శ్రీ లక్ష్మీ చెన్నకేశవ స్వామి దేవస్థానం: దర్శన సమయాలు, దారి, పండుగలు, చరిత్ర.')}>
-  <script is:inline>(() => { try { const r = document.documentElement; if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData || !document.createElement('canvas').getContext('webgl2')) return; r.classList.add('opening'); window.lampFirst = !sessionStorage.seen; sessionStorage.seen = 1; } catch {} window.lampOut = setTimeout(() => document.documentElement.classList.remove('opening'), 12000); })()</script>
+  <script is:inline>(() => { try { const r = document.documentElement; if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData || !document.createElement('canvas').getContext('webgl2')) return; r.classList.add('opening'); window.firstLoad = !sessionStorage.seen; sessionStorage.seen = 1; } catch {} window.loadOut = setTimeout(() => document.documentElement.classList.remove('opening'), 12000); })()</script>
   <div class="walk" id="walk" data-src={`${base}/walk/`} data-base={base}>
     <div class="track"><div class="stage">
       <div class="sky"></div>
@@ -41,8 +41,7 @@ const chapters = [L('Start', 'మొదలు'), L('Nine storeys', 'తొమ్
     </div></div>
     <div class="load" id="load" data-sizes={sizes}>
       <img class="mandala" src={mandala} alt="" width="1000" height="1000" />
-      <svg class="lamp" viewBox="-60 -90 120 130"><circle class="dark" r="88" cy="-26" /><circle class="glow" r="58" cy="-38" /><path class="flame" d="M0-82C16-58 19-44 13-32C9-23-9-23-13-32C-19-44-16-58 0-82Z" /><path class="heart" d="M0-60C7-48 9-41 6-34C3-29-3-29-6-34C-9-41-7-48 0-60Z" /><path class="bowl" d="M-46-22C-20-14 20-14 46-22C42 4 22 16 0 16C-22 16-42 4-46-22Z" /><path class="rim" d="M-46-22C-20-32 20-32 46-22C20-14-20-14-46-22Z" /><path class="bowl" d="M-14 15H14L22 28H-22Z" /></svg>
-      <div class="wait"><p id="lamp">{L('Lighting the lamp', 'దీపం వెలిగిస్తున్నాం')} <span aria-hidden="true"><b class="pc">0</b>%</span></p><div role="progressbar" aria-labelledby="lamp" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <div class="wait"><p id="ready">{L('Getting the temple ready', 'ఆలయం సిద్ధమవుతోంది')} <span aria-hidden="true"><b class="pc">0</b>%</span></p><div role="progressbar" aria-labelledby="ready" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
         <p class="out"><a href={link('visit', te)}>{L('Just need the hours?', 'సమయాలు మాత్రమే కావాలా?')}</a><button type="button" class="enter" hidden>{L('Enter without waiting', 'వేచి ఉండకుండా లోపలికి')}</button></p></div>
     </div>
     <section class="ch c0" id="start"><p class="said">{L('The nine-storey ivory temple tower and its striped outer wall', 'తొమ్మిది అంతస్తుల ఆలయ గోపురం, చారల ప్రహరీ గోడ')}</p><div class="hold">

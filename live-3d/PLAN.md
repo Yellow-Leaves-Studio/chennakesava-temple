@@ -57,9 +57,11 @@ Codrops case studies could not be opened (the site asks automated readers to pas
 
 The temple is made once and stays on screen. Going to another page changes only the words over it, while the camera glides to that page's view and the light changes with it. This replaced separate scenes per page with a curtain between them (commits `614658d` and `876e84d`).
 
-- `src/lib/stage.js`: the one canvas and model, kept between pages. `src/lib/go.js`: page changes. It fetches the next page, swaps the header, words and footer, and handles addresses, back and forward, scroll places, focus and titles. `src/lib/scenes.js`: where each page looks from. `src/lib/cine.js` runs the inner pages, `src/lib/walk.js` runs Home; both only borrow the canvas.
+- `src/lib/stage.js`: the one canvas and model, kept between pages. `src/lib/go.js`: page changes. It fetches the next page, swaps the words and footer, and handles addresses, back and forward, scroll places, focus and titles. `src/lib/scenes.js`: where each page looks from. `src/lib/cine.js` runs the inner pages, `src/lib/walk.js` runs Home; both only borrow the canvas.
 - Views: Visit stands at the gate in the light of the hour, History is close to the carving by day, Festivals and Brahmotsavam are festival night in the street, About is the whole temple, turned by hand. The climb and the hall are on Home only.
 - Leaving or re-entering Home at the courtyard or the hall uses a short fade, because the camera would otherwise fly through walls.
+- Every page has Home's header: clear at the top, gold once the page is scrolled. It stays in place during a page change.
+- When leaving Home, its walk keeps running until the next page is in place; stopping it earlier shows the plain layout for a moment, which is a flicker. The mandala is moved by script, in step with the camera.
 - Every page is still a full page at its own address. Without 3D (reduced motion, data saving, no WebGL2, lost graphics) links open pages normally and each shows a still picture from `public/cine/`. Take those again with `redesign/3d/stills.mjs` after changing the model, the light or a view.
 - The words load first and the model after them. Home's loading screen shows only when Home is the first page opened.
 - The silver chariot is not shown in Brahmotsavam or in the Festivals street, because April uses a different, wooden one. It has its own card under Ratha Saptami.

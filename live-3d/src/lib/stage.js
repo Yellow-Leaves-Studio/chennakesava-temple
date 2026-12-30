@@ -1,6 +1,7 @@
 // The one live temple. It is made once and stays while people move from page to page: each page only borrows the canvas and says what it wants to see.
 import { pacer } from './pace.js';
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (x) => Math.min(1, Math.max(0, x)), ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (x) => Math.min(1, Math.max(0, x));
+export const ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
 let loading = null, from = null, began = 0, lasts = 1, w = 0, h = 0, drop = () => {};
 const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
