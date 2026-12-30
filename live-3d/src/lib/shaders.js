@@ -72,7 +72,7 @@ precision highp float; precision highp sampler2DShadow;
 #define FACING (gl_FrontFacing ? 1. : -1.)
 #endif
 in vec3 vP, vN, vC; in vec4 vL, vS; out vec4 outColor;
-uniform sampler2D uSlope, uMirror; uniform sampler2DShadow uSunMap; uniform vec4 uTop; uniform vec2 uScreen; uniform float uCut, uSunOn, uTexel, uFlash;
+uniform sampler2D uSlope, uMirror; uniform sampler2DShadow uSunMap; uniform vec4 uTop; uniform vec2 uScreen; uniform vec4 uDisc; uniform float uCut, uSunOn, uTexel, uFlash;
 ${COMMON}
 ${STUDIO}
 float shade() {
@@ -156,7 +156,7 @@ void main() {
   #endif
   float a = 1.;
   #if KIND == 4 || KIND == 9
-    if (uCut > .5) a = 1. - smoothstep(27., 46., distance(vP, vec3(0., 0., 6.)) + mid * 6.);
+    if (uCut > .5) a = 1. - smoothstep(uDisc.z, uDisc.w, distance(vP, vec3(uDisc.x, 0., uDisc.y)) + mid * 6.);      // the ground ends in a soft circle
   #endif
   outColor = vec4(finish(col) * a, a);
 }`;

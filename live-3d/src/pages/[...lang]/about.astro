@@ -6,17 +6,30 @@ import { longDate } from '../../lib/words.js';
 import Tower from '../../components/Tower.astro';
 import { Image } from 'astro:assets';
 import car from '../../assets/chariot.webp';
+import Cine from '../../components/Cine.astro';
+import Still from '../../components/Still.astro';
 import { langs, PHOTO, ETV, JYOTHY, REEL } from '../../lib/site.js';
 export const getStaticPaths = langs;
 const te = Astro.params.lang === 'te';
 const L = (en, t) => (te ? t : en);
 const c = site.contact;
+// where each number stands on the model, in metres; the notes follow redesign/3d/plan.md
+const parts = [
+  { at: '0,44.5,0', b: L('The tower', 'గోపురం'), t: L('From several photos, one of them from above. Only its height, 135 feet, is a reported number.', 'అనేక ఫోటోల నుంచి. ఎత్తు 135 అడుగులు మాత్రమే ప్రచురితమైన కొలత.') },
+  { at: '0,12,-46', b: L('The pillared hall', 'స్తంభాల మండపం'), t: L('From photos, outside and inside. The far end is partly a guess.', 'బయట, లోపల ఫోటోల నుంచి. చివరి భాగం కొంత ఊహ.') },
+  { at: '0,19,-74', b: L('The main shrine', 'ప్రధాన ఆలయం'), t: L('From a close-up photo. Older photos show red and white striped walls.', 'దగ్గరి ఫోటో నుంచి. పాత ఫోటోల్లో ఎరుపు, తెలుపు చారల గోడలు ఉన్నాయి.') },
+  { at: '20,15,-66', b: L('The side shrine and long white building', 'పక్క ఆలయం, పొడవైన తెల్లని భవనం'), t: L('They look like the photos. Where they stand is a guess.', 'ఆకారం ఫోటోల నుంచి. వాటి చోటు ఊహ.') },
+  { at: '34,8,-20', b: L('The outer walls', 'బయటి గోడలు'), t: L('Partly a guess.', 'కొంత ఊహ.') },
+];
 const checked = longDate(hours.checkedOn, te, { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <Base page="about" te={te} title={L('About this site | Chennakesava Swamy Temple, Markapuram', 'ఈ సైట్ గురించి | చెన్నకేశవ స్వామి ఆలయం, మార్కాపురం')} description={L('Who made this website, where its facts come from, and what it does not do.', 'ఈ సైట్ ఎవరు చేశారు, సమాచారం ఎక్కడి నుంచి వచ్చింది.')}>
-  <div class="silk band"><div class="w grid">
-    <div class="top" style="grid-column:1/-1"><h1>{L('About this site', 'ఈ సైట్ గురించి')}</h1><p class="lead">{L('A personal website made by devotees. It is not the official site of the temple or of any government body.', 'ఇది భక్తులు సొంతంగా రూపొందించిన సైట్. ఆలయం లేదా ప్రభుత్వ అధికారిక సైట్ కాదు.')}</p></div>
-  </div></div>
+  <Cine now="model" pins={parts.map((p) => p.at)} />
+  <section class="win silk model" data-scene="model"><Still name="model" first alt={L('The whole temple seen from above, as a computer model', 'పై నుంచి కనిపించే పూర్తి ఆలయం: కంప్యూటర్ నమూనా')} /><div class="grab" data-hold></div><div class="w">
+    <div class="hello"><h1>{L('About this site', 'ఈ సైట్ గురించి')}</h1><p class="lead">{L('A personal website made by devotees. It is not the official site of the temple or of any government body.', 'ఇది భక్తులు సొంతంగా రూపొందించిన సైట్. ఆలయం లేదా ప్రభుత్వ అధికారిక సైట్ కాదు.')}</p></div>
+    <div class="card stack"><h2>{L('How real is the 3D temple?', '3D ఆలయం ఎంత నిజం?')}</h2><p>{L('We built it on a computer by looking at photos.', 'ఫోటోలు చూసి కంప్యూటర్‌లో తయారు చేశాం.')}</p>
+      <ol class="marks">{parts.map((p) => <li><b>{p.b}</b><span>{p.t}</span></li>)}</ol></div>
+  </div><div class="spin"><button type="button" value="-45" aria-label={L('Turn the temple left', 'ఆలయాన్ని ఎడమకు తిప్పండి')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" /></svg></button><span>{L('Drag to turn', 'లాగి తిప్పండి')}</span><button type="button" value="45" aria-label={L('Turn the temple right', 'ఆలయాన్ని కుడికి తిప్పండి')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l7 7-7 7" /></svg></button></div></section>
   <div class="edge"></div>
   <div class="w body">
     <section class="sec grid"><h2>{L('Where the facts come from', 'సమాచారం ఎక్కడిది')}</h2><div class="stack"><p>{L(`Public sources, last checked on ${checked}. Where they disagree, we say so. Nothing here has been confirmed by the temple.`, `బహిరంగంగా లభించిన సమాచారం. చివరిగా చూసిన తేదీ: ${checked}. తేడాలు ఉన్న చోట చెప్పాం. ఆలయం ఏదీ ధ్రువీకరించలేదు.`)}</p>
@@ -38,7 +51,7 @@ const checked = longDate(hours.checkedOn, te, { day: 'numeric', month: 'long', y
         <ul><li>{L('Removed the electric wires. The gaps were filled from the stone beside them, or from the matching side of the tower.', 'కరెంటు తీగలు తొలగించాం. ఆ చోటును పక్కనున్న రాయి లేదా గోపురం రెండో వైపు నుంచి నింపాం.')}</li><li>{L('Removed the sky, a pole and the shops around it.', 'ఆకాశం, స్తంభం, చుట్టూ ఉన్న దుకాణాలు తొలగించాం.')}</li><li>{L('Made the colours brighter and warmer.', 'రంగులు ప్రకాశవంతంగా చేశాం.')}</li></ul>
         <p><a class="btn" href={PHOTO}>{L('See the original photo', 'అసలు ఫోటో చూడండి')}</a></p></div></section>
     <section class="grid proof flip"><div class="tile"><Image src={car} alt="" widths={[420, 720]} sizes="340px" quality={80} /></div>
-      <div class="words stack"><h2>{L('The 3D temple and chariot are models', '3D ఆలయం, రథం నమూనాలు మాత్రమే')}</h2><p>{L('We built them on a computer by looking at photos. This is what is not exact:', 'ఫోటోలు చూసి కంప్యూటర్‌లో తయారు చేశాం. కచ్చితం కానివి:')}</p>
+      <div class="words stack"><h2>{L('What is not exact in the models', 'నమూనాల్లో కచ్చితం కానివి')}</h2>
         <ul><li>{L('Sizes, and the layout inside the walls, are estimates.', 'కొలతలు, లోపలి అమరిక అంచనా మాత్రమే.')}</li><li>{L('The town around the temple is made up.', 'ఆలయం చుట్టూ ఉన్న ఊరు ఊహించినది.')}</li><li>{L('The chariot’s wheels are a guess: crowds hide them in every photo.', 'రథ చక్రాలు ఊహించినవి. ప్రతి ఫోటోలో జనం వాటిని కప్పేశారు.')}</li><li>{L('Carved figures are plain stand-ins, and no deity is shown.', 'శిల్పాలు అసలు రూపాలు కావు. స్వామివారిని చూపలేదు.')}</li></ul></div></section>
   </div>
 </Base>

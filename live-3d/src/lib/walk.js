@@ -1,5 +1,6 @@
 // The moving walk on Home, drawn live from the 3D model. Scrolling moves the camera; nothing is drawn while the page is still.
 import { SEG } from './camera.js';
+import { pacer } from './pace.js';
 const part = (s) => Object.keys(SEG).find((k) => s < SEG[k].to) ?? 'night';
 const root = document.documentElement, walk = document.getElementById('walk'), body = document.body;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (t) => t * t * (3 - 2 * t);
@@ -30,17 +31,9 @@ function open(lift) {
 
 async function run() {
   const $ = (q) => walk.querySelector(q), film = $('.film'), chapters = [...walk.querySelectorAll('.ch')], rail = $('.rail'), num = $('.num'), come = document.getElementById('visit'), sky = $('.sky'), mandala = $('.mandala'), word = $('.word'), veil = $('.veil'), shade = $('.shade'), poster = $('.poster');
-  const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; let live = null, whole = false, dead = false, fell = 0, speed = 0, vw, vh, tall, marks, end, cur, dirty = true, visible = true, top = 0;
+  const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; let live = null, whole = false, dead = false, speed = 0, vw, vh, tall, marks, end, cur, dirty = true, visible = true, top = 0;
 
-  // sharpness: start modestly, go one step up only while the screen's own pace is kept, and never retry a step that failed
-  const most = Math.min(devicePixelRatio || 1, phone ? 1.5 : 2), STEPS = [1, 1.25, 1.5, 1.75, 2].filter((q) => q < most).concat(most); let step = STEPS.findIndex((q) => q >= Math.min(most, phone ? 1 : 1.5)), roof = STEPS.length - 1, times = [], pace = 1e9, skip = 20;
-  function govern(dt) {
-    if (skip-- > 0) return; times.push(dt); if (times.length < 45) return; const p = times.sort((a, b) => a - b)[33]; times = [];
-    if (fell) { const no = p > fell * .92; fell = 0; if (no) { pace = p; roof = STEPS.length - 1; step++; skip = 30; fit(); return; } }      // fewer dots did not help: the screen itself is slower now, so accept its pace
-    pace = Math.min(pace, p);
-    if (p > Math.max(pace * 1.15, 9) && step) { fell = p; roof = --step; skip = 30; fit(); } else if (step < roof) { step++; skip = 30; fit(); }
-  }
-  const fit = () => { live?.size(vw, vh, STEPS[step], tall); dirty = true; };
+  const pace = pacer(phone, () => fit()), fit = () => { live?.size(vw, vh, pace.ratio, tall); dirty = true; };
   const reach = (s) => { const i = Math.min(5, Math.floor(s)); return top + marks[i] + (marks[i + 1] - marks[i]) * (s - i) / (i === 5 ? .5 : 1); };
   let spot = null, floor = 0;
   // words taller than the space under the header would never be seen whole: strong zoom, very short windows. Those get the plain page
@@ -105,7 +98,7 @@ async function run() {
         const w = 13, h = Math.min(100, dt) / 1000, e = Math.exp(-w * h), d = cur - to, q = (speed + w * d) * h; cur = to + (d + q) * e; speed = (speed - w * q) * e;
         if (Math.abs(to - cur) < .00008 && Math.abs(speed) < .001) { cur = to; speed = 0; }
       }
-      if (moved) { if (busy && live && dt < 200) govern(dt); before.past = scrollY > end; draw(cur); } busy = moved;
+      if (moved) { if (busy && live && dt < 200) pace.tick(dt); before.past = scrollY > end; draw(cur); } busy = moved;
       if (cur > 5) { const o = clamp(1 - (scrollY - top - marks[6]) / (vh * .28)); put('bye', o, () => { const h = chapters[5].querySelector('.hold'); h.style.opacity = o; h.style.pointerEvents = o > .3 ? '' : 'none'; }); } else before.bye = null;   // the last words fade before they slide under the header
     }
     requestAnimationFrame(loop);
@@ -115,7 +108,7 @@ async function run() {
   if (dead) return;
   try {
     const { makeLive } = await import('./live.js'), l = await makeLive(film, walk.dataset.base, { phone, got: opening.got, step: opening.step, lost: fallBack }); if (import.meta.env.DEV || location.hash === '#probe') window.temple = l;
-    if (dead) return; l.size(vw, vh, STEPS[step], tall); live = l; dirty = true; await l.rest(); if (dead) return; whole = true; dirty = true; root.dataset.live = 'ready'; draw(cur); await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 300); }); opening.done();
+    if (dead) return; l.size(vw, vh, pace.ratio, tall); live = l; dirty = true; await l.rest(); if (dead) return; whole = true; dirty = true; root.dataset.live = 'ready'; draw(cur); await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 300); }); opening.done();
   } catch (e) { console.error(e); fallBack(); }                                        // the still pictures take over
 }
 const calmNow = () => matchMedia('(prefers-reduced-motion: reduce)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;

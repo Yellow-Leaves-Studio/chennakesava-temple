@@ -6,8 +6,8 @@ import { longDate, time } from '../../../lib/words.js';
 import { link, langs, JYOTHY, REEL } from '../../../lib/site.js';
 import Flower from '../../../components/Flower.astro';
 import Turn from '../../../components/Turn.astro';
-import { Image } from 'astro:assets';
-import night from '../../../assets/night.jpg';
+import Cine from '../../../components/Cine.astro';
+import Still from '../../../components/Still.astro';
 export const getStaticPaths = langs;
 const te = Astro.params.lang === 'te';
 const L = (en, t) => (te ? t : en);
@@ -22,6 +22,7 @@ const flowers = months.map((m, i) => {
 ---
 <Base page="festivals" te={te} title={L('Festivals | Chennakesava Swamy Temple, Markapuram', 'పండుగలు | చెన్నకేశవ స్వామి ఆలయం, మార్కాపురం')}
   description={L('Ratha Saptami, Rathotsavam, Brahmotsavam, Dhanurmasam and Mukkoti Ekadashi at Chennakesava Swamy Temple, Markapuram.', 'మార్కాపురం చెన్నకేశవ స్వామి ఆలయంలో రథసప్తమి, రథోత్సవం, బ్రహ్మోత్సవాలు, ధనుర్మాసం, ముక్కోటి ఏకాదశి.')}>
+  <Cine now="before" />
   <div class="silk band year"><div class="w grid">
     <div class="top" style="grid-column:1/-1"><h1>{L('Festivals', 'పండుగలు')}</h1><p class="lead">{L('Most dates follow the moon and change each year. The large flowers show the usual months.', 'చాలా తేదీలు చాంద్రమానం ప్రకారం ప్రతి ఏడాది మారతాయి. పెద్ద పువ్వులు సాధారణంగా జరిగే నెలలు.')}</p></div>
     <ol class="garland" aria-hidden="true">
@@ -38,13 +39,14 @@ const flowers = months.map((m, i) => {
       <p class="sm">{L('A computer model made from photos and a', 'ఫోటోలు,')} <a href={REEL}>{L('visitor’s video', 'భక్తులు తీసిన వీడియో')}</a>{L('. The wheels and the back are guesses, and the seat is left empty. Facts:', ' ఆధారంగా చేసిన కంప్యూటర్ నమూనా. చక్రాలు, వెనుక భాగం ఊహించినవి. ఆసనం ఖాళీగా ఉంచాం. వివరాలు:')} <a href={JYOTHY}>{L('Andhra Jyothy, 2023', 'ఆంధ్రజ్యోతి, 2023')}</a>.</p></div>
   </div></section>
   <div class="edge"></div>
-  <div class="w body"><div class="pairs">
-    <section><p class="date">{L('Mid-December to mid-January', 'డిసెంబర్ మధ్య – జనవరి మధ్య')} <span class="tag" data-dhanur hidden>{L('On now', 'ఇప్పుడు')}</span></p>
+  <section class="win silk before" data-scene="before"><Still name="before" alt={L('The temple courtyard before sunrise, as a computer model', 'సూర్యోదయానికి ముందు ఆలయ ప్రాంగణం: కంప్యూటర్ నమూనా')} /><div class="w">
+    <section class="card"><p class="date">{L('Mid-December to mid-January', 'డిసెంబర్ మధ్య – జనవరి మధ్య')} <span class="tag" data-dhanur hidden>{L('On now', 'ఇప్పుడు')}</span></p>
       <h2>{L('Dhanurmasam', 'ధనుర్మాసం')}</h2><p>{L('A month of worship before dawn. It includes the swing seva, when the deities are seated on a decorated swing.', 'నెల రోజులు తెల్లవారుజామున పూజలు. ఉయ్యాల సేవ కూడా ఈ నెలలోనే.')}</p></section>
-    <section><p class="date">{L('December or January', 'డిసెంబర్ లేదా జనవరి')}</p>
+    <section class="card"><p class="date">{L('December or January', 'డిసెంబర్ లేదా జనవరి')}</p>
       <h2>{L('Mukkoti Ekadashi', 'ముక్కోటి ఏకాదశి')}</h2><p>{L('Darshan, the sight of the deity, through the north gate.', 'ఉత్తర ద్వార దర్శనం.')} {L(`The last one was on ${d(festivals.mukkoti.last)}, from ${time(festivals.mukkoti.from)}.`, `గతసారి ${d(festivals.mukkoti.last)}న, ${time(festivals.mukkoti.from, te)} నుంచి జరిగింది.`)}</p></section>
-  </div></div>
-  <section class="silk feast scene"><Image class="bg" src={night} alt="" widths={[900, 1500, 2200]} sizes="100vw" quality={78} /><div class="w grid">
+  </div></section>
+  <div class="edge"></div>
+  <section class="win silk feast" data-scene="lit"><Still name="lit" alt={L('The temple tower at night, covered in strings of lights', 'రాత్రి దీపాల వరుసలతో వెలిగే గోపురం')} /><div class="w">
     <div class="tx"><p class="lab" data-fest="none" hidden={now !== 'none'}>{L('Usually April. Date not announced yet', 'సాధారణంగా ఏప్రిల్. తేదీ ఇంకా ప్రకటించలేదు')}</p>
       {up && ['set', 'on'].map((x) => <p class="lab" data-fest={x} hidden={now !== x}>{d(up.start)} – {d(up.end)}</p>)}
       <h2>{L('Brahmotsavam', 'బ్రహ్మోత్సవాలు')}</h2>

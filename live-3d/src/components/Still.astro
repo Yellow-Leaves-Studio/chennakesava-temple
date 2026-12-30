@@ -1,0 +1,9 @@
+---
+// The still picture of one scene: shown until the live one is ready, and wherever it cannot run. The pictures come from redesign/3d/stills.mjs.
+// byHour: the one for the present light in India is chosen before anything is drawn.
+import { base } from '../lib/site.js';
+import { hour } from '../lib/scenes.js';
+const { name, alt, first = false, byHour = false } = Astro.props, at = (n, k) => `${base}/cine/${n}-${k}.webp`, n = byHour ? `${name}-street` : name;
+---
+<div class="still" data-hour={byHour ? name : undefined}><picture><source media="(max-aspect-ratio: 4/5)" srcset={at(n, 'tall')} /><img src={at(n, 'wide')} alt={alt} width="1600" height="900" loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding={first ? 'sync' : 'async'} /></picture></div>
+{byHour && <script is:inline set:html={`(() => { const p = document.currentScript.previousElementSibling, h = (${hour})(); if (h === 'street') return; for (const [e, k] of [[p.querySelector('source'), 'srcset'], [p.querySelector('img'), 'src']]) e[k] = e.getAttribute(k).replace('-street-', '-' + h + '-'); })()`} />}

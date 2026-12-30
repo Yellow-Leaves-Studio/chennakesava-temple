@@ -2,8 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import Today from '../../components/Today.astro';
 import Pic from '../../components/Pic.astro';
-import { Image } from 'astro:assets';
-import gate from '../../assets/gate.webp';
+import Cine from '../../components/Cine.astro';
+import Still from '../../components/Still.astro';
 import gateway from '../../assets/gateway.jpg';
 import hours from '../../data/hours.json';
 import facts from '../../data/visit.json';
@@ -27,15 +27,25 @@ const rules = list(facts.before, isRule), help = list([...facts.before.filter((f
 <Base page="visit" te={te} title={L('Visit: hours and directions | Chennakesava Swamy Temple', 'సందర్శన: సమయాలు, దారి | చెన్నకేశవ స్వామి ఆలయం')}
   description={L('Opening hours for today and any other day, directions, and what to know before visiting Chennakesava Swamy Temple, Markapuram.', 'మార్కాపురం చెన్నకేశవ స్వామి ఆలయం: ఈ రోజు సమయాలు, దారి, వచ్చే ముందు తెలుసుకోవలసినవి.')}>
   <noscript><style>.pick,.visit .day{display:none!important}</style></noscript>
-  <div class="silk band visit"><div class="w grid">
-    <div class="top" style="grid-column:1/5"><h1>{L('Visit', 'సందర్శన')}</h1></div>
-    <div class="side fact" ><Today te={te} /></div>
-    <div class="gate"><Image src={gate} alt="" widths={[420, 700, 1100]} sizes="(max-width: 860px) 70vw, 420px" quality={82} loading="eager" /></div>
-    <div class="day" aria-hidden="true"><div data-bar set:html={bar(today, te)} style="display:contents"></div><i data-now hidden><b>{L('Now', 'ఇప్పుడు')}</b></i></div>
-  </div></div>
+  <Cine now="arrive" />
+  <section class="win silk visit" data-scene="arrive"><Still name="arrive" byHour first alt={L('The temple tower and gateway seen from the street, as a computer model', 'వీధి నుంచి కనిపించే ఆలయ గోపురం, ద్వారం: కంప్యూటర్ నమూనా')} /><div class="w">
+    <div class="hello"><h1>{L('Visit', 'సందర్శన')}</h1>
+      <div class="side fact"><Today te={te} /></div>
+      <div class="day" aria-hidden="true"><div data-bar set:html={bar(today, te)} style="display:contents"></div><i data-now hidden><b>{L('Now', 'ఇప్పుడు')}</b></i></div>
+      <nav class="jump" aria-label={L('On this page', 'ఈ పేజీలో')}><a href="#getting-here">{L('Getting here', 'ఎలా చేరుకోవాలి')}</a><a href="#hours">{L('Hours for every day', 'అన్ని రోజుల సమయాలు')}</a></nav></div>
+    <div class="card stack" id="getting-here"><h2>{L('Getting here', 'ఎలా చేరుకోవాలి')}</h2>
+        <p>{L('Clock Tower Circle, Markapuram, Andhra Pradesh 523316', 'క్లాక్ టవర్ సర్కిల్, మార్కాపురం, ఆంధ్రప్రదేశ్ 523316')}</p>
+        <p><a class="btn" href={MAP}>{L('Get directions', 'దారి చూడండి')}</a></p>
+        <table><tbody>
+          <tr><th scope="row">{L('From Ongole', 'ఒంగోలు నుంచి')}</th><td>{L('94 km by road', 'రోడ్డు మార్గం 94 కి.మీ')}</td></tr>
+          <tr><th scope="row">{L('Bus stand', 'బస్టాండ్')}</th><td>{L('In town. Distance not confirmed', 'ఊరిలోనే. దూరం ధ్రువీకరించలేదు')}</td></tr>
+          <tr><th scope="row">{L('Markapur Road station', 'మార్కాపూర్ రోడ్ స్టేషన్')}</th><td>{L('About 5 km, not confirmed', 'సుమారు 5 కి.మీ, ధ్రువీకరించలేదు')}</td></tr>
+        </tbody></table>
+      <Pic src={gateway} sizes="(max-width: 860px) 100vw, 590px" alt={L('The temple gateway, with mint green walls and a red board above', 'ఆలయ ద్వారం, పైన ఎర్ర బోర్డు')} caption={L('Look for this gateway. The red board carries the temple’s name.', 'ఈ ద్వారం గుర్తుపెట్టుకోండి. ఎర్ర బోర్డుపై ఆలయం పేరు ఉంటుంది.')} /></div>
+  </div></section>
   <div class="edge"></div>
   <div class="w body">
-    <section class="sec grid">
+    <section class="sec grid" id="hours">
       <h2>{L('Opening hours', 'దర్శన సమయాలు')}</h2>
       <div class="stack">
         <table class="hours"><thead><tr><td>&nbsp;</td><th scope="col" data-col="week">{L('Sunday to Friday', 'ఆదివారం – శుక్రవారం')} <span class="tag" hidden>{L('Today', 'ఈ రోజు')}</span></th><th scope="col" data-col="sat">{L('Saturday', 'శనివారం')} <span class="tag" hidden>{L('Today', 'ఈ రోజు')}</span></th></tr></thead>
@@ -60,17 +70,6 @@ const rules = list(facts.before, isRule), help = list([...facts.before.filter((f
         {help && <p>{L(`Do not count on ${help}. We could not confirm them.`, `${help}: ఇవి ఉన్నాయో లేదో ధ్రువీకరించలేదు. వాటిపై ఆధారపడవద్దు.`)}</p>}
         {rules && <p>{L(`We could not confirm any rules on ${rules}.`, `${rules}: నియమాలు ధ్రువీకరించలేదు.`)}</p>}
       </div>
-    </section>
-    <section class="grid">
-      <div class="words stack"><h2>{L('Getting here', 'ఎలా చేరుకోవాలి')}</h2>
-        <p>{L('Clock Tower Circle, Markapuram, Andhra Pradesh 523316', 'క్లాక్ టవర్ సర్కిల్, మార్కాపురం, ఆంధ్రప్రదేశ్ 523316')}</p>
-        <p><a class="btn" href={MAP}>{L('Get directions', 'దారి చూడండి')}</a></p>
-        <table><tbody>
-          <tr><th scope="row">{L('From Ongole', 'ఒంగోలు నుంచి')}</th><td>{L('94 km by road', 'రోడ్డు మార్గం 94 కి.మీ')}</td></tr>
-          <tr><th scope="row">{L('Bus stand', 'బస్టాండ్')}</th><td>{L('In town. Distance not confirmed', 'ఊరిలోనే. దూరం ధ్రువీకరించలేదు')}</td></tr>
-          <tr><th scope="row">{L('Markapur Road station', 'మార్కాపూర్ రోడ్ స్టేషన్')}</th><td>{L('About 5 km, not confirmed', 'సుమారు 5 కి.మీ, ధ్రువీకరించలేదు')}</td></tr>
-        </tbody></table></div>
-      <div class="shot"><Pic src={gateway} sizes="(max-width: 860px) 100vw, 590px" alt={L('The temple gateway, with mint green walls and a red board above', 'ఆలయ ద్వారం, పైన ఎర్ర బోర్డు')} caption={L('Look for this gateway. The red board carries the temple’s name.', 'ఈ ద్వారం గుర్తుపెట్టుకోండి. ఎర్ర బోర్డుపై ఆలయం పేరు ఉంటుంది.')} /></div>
     </section>
   </div>
 </Base>

@@ -1,0 +1,9 @@
+---
+// The canvas behind an inner page. Goes first in the page; sections with data-scene are windows onto it (lib/cine.js).
+import '../styles/cine.css';
+import mandala from '../assets/mandala.svg';
+import { base } from '../lib/site.js';
+const { now, pins = [] } = Astro.props;
+---
+<div class="cine" data-base={base} data-view={now} aria-hidden="true"><img class="ring" src={mandala.src} alt="" width="800" height="800" /><canvas></canvas>{pins.map((p, i) => <b class="pin" data-at={p}><i>{i + 1}</i></b>)}</div>
+<script>import '../lib/cine.js';</script>

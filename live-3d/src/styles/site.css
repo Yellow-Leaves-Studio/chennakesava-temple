@@ -229,3 +229,14 @@ h1,h2,h3,.big,.lead{overflow-wrap:break-word}.id{display:inline-flex;align-items
 @media (max-width:359px){:root{--t6:39px;}}
 @media (forced-colors:active){header nav a[aria-current]{border-bottom:3px solid Highlight}.pick button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}.st{line-height:1.5}.lab{position:relative;z-index:1}}
 @media (max-width:860px){:is(.stack,.words):has(>table){overflow-x:auto;margin-inline:-6px;padding-inline:6px}}
+
+/* the maroon curtain between pages: it rises over the old page, then off the new one. Browsers without page transitions simply open the page */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition{background:var(--maroon)}
+  ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;opacity:1;mask-repeat:repeat-x,no-repeat;mask-size:48px 40px,100% 100vh}
+  ::view-transition-old(root){mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='40'%3E%3Cpath d='M0 0h48v40L24 2 0 40z'/%3E%3C/svg%3E"),linear-gradient(#000 0 0);animation:curtain-up .36s cubic-bezier(.5,0,.8,.6) both}
+  ::view-transition-new(root){mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='40'%3E%3Cpath d='M0 40h48L24 2z'/%3E%3C/svg%3E"),linear-gradient(#000 0 0);animation:curtain-off .42s .34s cubic-bezier(.2,.5,.3,1) both}
+}
+@keyframes curtain-up{from{mask-position:0 100vh,0 0}to{mask-position:0 -40px,0 calc(-100vh - 40px)}}
+@keyframes curtain-off{from{mask-position:0 100vh,0 calc(100vh + 39px)}to{mask-position:0 -40px,0 -1px}}
